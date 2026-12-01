@@ -1,5 +1,5 @@
 {
-  "serviceName": "Cattle vaccination programme",
+  "serviceName": "TB cattle vaccination programme",
   "useServiceNavigation": true,
   "plugins": {
     "govuk-frontend": {
