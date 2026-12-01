@@ -47,7 +47,7 @@
       max-width: 210mm;
       margin: 0 auto 24px;
       /* 10mm either side, as on the slip (vaccination-listv4). */
-      padding: 18px 10mm;
+      padding: 18px 10mm 18px 20mm;
       background: #ffffff;
       border: 2px solid #0b0c0c;
     }
@@ -63,13 +63,13 @@
       padding-bottom: 28px;
       border-bottom: 1px solid #b1b4b6;
     }
-    .report__logo { display: block; height: 22mm; width: auto; }
-    .report__title { margin: 0 0 4px; font-weight: 700; font-size: 24px; line-height: 1.2; }
-    .report__farm { margin: 0; font-weight: 700; font-size: 12pt; }
+    .report__logo { display: block; height: 24mm; width: auto; }
+    .report__title { margin: 0 0 2px; font-weight: 700; font-size: 24px; line-height: 1.2; }
+    .report__farm { margin: 0; font-weight: 700; font-size: 12pt; line-height: 1.2; }
     /* v1-7 (spacedTags): as the slip – regular weight, and the task's
        reference number on its own line. */
     .report--v17 .report__farm { font-weight: 400; }
-    .report__farm + .report__farm { margin-top: 6px; }
+    .report__farm + .report__farm { margin-top: 2px; }
     .report__heading { margin: 16px 0 12px; font-size: 19px; line-height: 1.2; }
     /* A line above the section, like the one under the heading. */
     .report__heading--rule { padding-top: 12px; border-top: 1px solid #0b0c0c; }
@@ -107,7 +107,7 @@
       vertical-align: middle;
       text-align: left;
     }
-    .record-table th { line-height: 1.2; font-size: 12pt; }
+    .record-table th { line-height: 1.2; font-size: 12pt; white-space: nowrap; }
     /* Light grey lines between animals, a heavy black line after every
        5th so the list can be counted in fives. */
     .record-table tbody td {
@@ -117,7 +117,8 @@
     .record-table tbody.row--fifth td { border-bottom: 3px solid #0b0c0c; }
     .record-table tbody:last-child td { border-bottom: 1px solid #0b0c0c; }
     .record-table .col-number { width: 3rem; text-align: right; font-variant-numeric: tabular-nums; }
-    .col-ear-tag { width: 11rem; }
+    /* Wide enough for "Official ear tag number" on one line. */
+    .col-ear-tag { width: 15rem; }
     td.col-ear-tag { font-size: 12pt; }
     .col-dob   { width: 7rem; font-variant-numeric: tabular-nums; }
     .col-sex   { width: 4rem; }
@@ -145,7 +146,8 @@
     @media print {
       body { padding: 0; background: #ffffff; }
       .toolbar { display: none; }
-      /* As the slip: no border, and the page's 10mm side margins. */
+      /* As the slip: no border; 10mm on the right and 20mm on the left
+         so punch holes (12mm in, 6mm across) clear the content. */
       .sheet { max-width: none; margin: 0; padding: 6px 0; border: 0; }
       .sheet + .sheet { break-before: page; page-break-before: always; }
       .record-table thead { display: table-header-group; }
@@ -154,7 +156,7 @@
       .record-table td { height: 6.4mm; padding-top: 0; padding-bottom: 0; line-height: 1.1; }
       .record-table tbody { break-inside: avoid; page-break-inside: avoid; }
       .sheet-footer { margin-top: 4px; }
-      @page { size: A4 portrait; margin: 5mm 10mm; }
+      @page { size: A4 portrait; margin: 5mm 10mm 5mm 20mm; }
     }
   </style>
 </head>
@@ -174,13 +176,14 @@
           <img class="report__logo" src="/public/images/apha-logo.png" alt="Animal and Plant Health Agency">
           <div>
             <h1 class="report__title">Bovine TB vaccination</h1>
-            <p class="report__farm">{{ farm }} &mdash; CPH number: {{ cph }}</p>
+            <p class="report__farm">{{ farm }}</p>
+            <p class="report__farm">CPH number: {{ cph }}</p>
             {% if taskNumber %}<p class="report__farm">Reference number: {{ taskNumber }}</p>{% endif %}
           </div>
         </div>
 
-        <h2 class="report__heading">Vaccine details</h2>
-        {# Same four columns as the batch row, so the vaccinator sits above
+        <h2 class="report__heading">Vaccination details</h2>
+        {# Same four columns as the batch row, so the veterinary surgeon sits above
            the vaccine expiry date. #}
         <div class="report-fields report-fields--four">
           <div>
@@ -188,7 +191,7 @@
             <p class="report-field__value">{{ vaccinationDate }}</p>
           </div>
           <div>
-            <span class="report-field__label">Name of vaccinator</span>
+            <span class="report-field__label">Veterinary surgeon</span>
             <p class="report-field__value">{{ vaccinator }}</p>
           </div>
         </div>
@@ -223,13 +226,13 @@
             <p class="report-field__value">{{ withdrawalEnds or '91 days after the vaccination date' }}</p>
           </div>
           <div>
-            <span class="report-field__label">Milk withhold</span>
+            <span class="report-field__label">Milk withholding period</span>
             <p class="report-field__value">0 days</p>
           </div>
         </div>
 
-        <h2 class="report__heading">Veterinary medicine regulations</h2>
-        <p class="report__text">Keep this report with your medicine records. You must keep these details to meet medicine regulations and farm assurance scheme requirements.</p>
+        <h2 class="report__heading">Keep this report</h2>
+        <p class="report__text">You must keep these details to meet medicine regulations and farm assurance scheme requirements.</p>
 
         <h2 class="report__heading report__heading--rule">{{ "Cattle information" if spacedTags else "Cattle details" }}</h2>
         <div class="report-fields">
@@ -260,7 +263,7 @@
           #}
         </div>
 
-        <h2 class="report__heading">Vaccinated cattle</h2>
+        <h2 class="report__heading">Identification of vaccinated cattle</h2>
       {% endif %}
 
       {% if sheet.rows | length %}
@@ -268,8 +271,8 @@
           <thead>
             <tr>
               <th scope="col" class="col-number">No.</th>
-              <th scope="col" class="col-ear-tag">Ear tag number</th>
-              <th scope="col" class="col-dob">DOB</th>
+              <th scope="col" class="col-ear-tag">Official ear tag number</th>
+              <th scope="col" class="col-dob">Date of birth</th>
               <th scope="col" class="col-sex">Sex</th>
               <th scope="col" class="col-breed">Breed</th>
             </tr>

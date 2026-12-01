@@ -14062,9 +14062,6 @@ function vaxRenderCheck (req, res, readOnly, dataOverride) {
         value = previous[id] || row.note
         // dec26: worded as on the printed v3 list.
         if (vaxDec26Like(base)) value = vaxPaperNote(row, value, new Date(), base === VAX_V17 ? VAX_V17_NOTE_OPTS : undefined)
-        // v1-7: a calf too young on the list but not given "Too young"
-        // this report – it is still to report, as not presented.
-        if (base === VAX_V17 && !previous[id] && row.note === 'Not eligible: too young') value += ', not presented'
         value = value || '—'
         fromRecord = true
       } else if (vaccinated.includes(id)) {

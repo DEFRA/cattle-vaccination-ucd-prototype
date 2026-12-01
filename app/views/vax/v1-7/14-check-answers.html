@@ -136,6 +136,7 @@
             {% if shown != animal.value %}{% set shown = (shown.charAt(0) | upper) + shown.slice(1) %}{% endif %}
             {% if animal.value == 'Not eligible: not present on the CPH' %}{% set shown = 'Not at location' %}{% endif %}
             {% if animal.value == 'Not eligible: too young' %}{% set shown = 'Animal under 21 days old' %}{% endif %}
+            {% if animal.value == 'Not eligible: animal deceased' %}{% set shown = 'Animal has died' %}{% endif %}
             <dd class="govuk-summary-list__value">{{ '—' if animal.value == 'Animal was not presented' else shown }}</dd>
             {# Reported in an earlier report: done, so no actions. #}
             {% if not readOnly and not animal.earlier %}<dd class="govuk-summary-list__actions">
@@ -196,8 +197,13 @@
     {% endif %}
 
     {% if not readOnly %}
-    <h2 class="govuk-heading-m">Now submit your vaccination details</h2>
-    <p class="govuk-body">By submitting these vaccination details, you are confirming that, to the best of your knowledge, the details you are providing are correct.</p>
+    <h2 class="govuk-heading-m">Declaration</h2>
+    <p class="govuk-body">By submitting these vaccination details, you certify that:</p>
+    <ul class="govuk-list govuk-list--bullet">
+      <li>you are a veterinarian authorised to administer Cattle BCG (cBCG)</li>
+      <li>the details are correct and include every animal you vaccinated with cBCG</li>
+      <li>the livestock keeper has the vaccine and diluent batch numbers and the withdrawal period, and you have advised them to record these in their medicine records</li>
+    </ul>
 
     <form action="/vax/v1-7/17-submitted" method="post" novalidate>
       <div class="govuk-button-group">
