@@ -44,7 +44,6 @@
   .app-note .moj-add-another__remove-button { position: relative; top: auto; right: auto; float: none; }
   .app-note .moj-add-another__title { float: none; padding: 0; }
   .app-note .app-note__hr { margin: 0 0 30px; }
-  .app-note__details p { margin-bottom: 5px; }
   .app-note .autocomplete__wrapper { width: 15em; max-width: 100%; }
   .app-note .autocomplete__option strong { font-weight: 700; }
   .autocomplete__input,
@@ -102,18 +101,22 @@
 
             <div class="app-note__details js-note-details"{% if not note.chosen %} hidden{% endif %}>
               <h3 class="govuk-heading-s govuk-!-margin-bottom-2">Animal details</h3>
-              <p class="govuk-body">Date of birth: <span class="js-note-dob">{{ note.chosen.dob }}</span></p>
-              <p class="govuk-body">Sex: <span class="js-note-sex">{{ note.chosen.sex | lower }}</span></p>
-              <p class="govuk-body">Breed: <span class="js-note-breed">{{ note.chosen.breed }}</span></p>
-              <p class="govuk-body">Last vaccination date: <span class="js-note-lastvax">{{ note.chosen.lastVaccinated }}</span></p>
+              {# Label and value in two columns (Figma 739:17250). #}
+              <dl class="govuk-summary-list govuk-summary-list--no-border govuk-!-margin-bottom-0">
+                <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Date of birth</dt><dd class="govuk-summary-list__value js-note-dob">{{ note.chosen.dob }}</dd></div>
+                <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Sex</dt><dd class="govuk-summary-list__value js-note-sex">{{ note.chosen.sex }}</dd></div>
+                <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Breed</dt><dd class="govuk-summary-list__value js-note-breed">{{ note.chosen.breed }}</dd></div>
+                <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Last vaccination date</dt><dd class="govuk-summary-list__value js-note-lastvax">{{ note.chosen.lastVaccinated }}</dd></div>
+              </dl>
             </div>
 
             <div class="govuk-form-group govuk-!-margin-top-6{% if note.errors.text %} govuk-form-group--error{% endif %} js-note-text-group"{% if not note.chosen %} hidden{% endif %}>
               <label class="govuk-label govuk-label--s" for="vax-note-items-{{ i }}-text">Enter a note for this animal</label>
+              <div class="govuk-hint js-note-text-hint" id="vax-note-items-{{ i }}-text-hint">For example, if the animal had a partial dose.</div>
               {% if note.errors.text %}
-                <p class="govuk-error-message js-note-error"><span class="govuk-visually-hidden">Error:</span> {{ note.errors.text }}</p>
+                <p class="govuk-error-message js-note-error" id="vax-note-items-{{ i }}-text-error"><span class="govuk-visually-hidden">Error:</span> {{ note.errors.text }}</p>
               {% endif %}
-              <textarea class="govuk-textarea{% if note.errors.text %} govuk-textarea--error{% endif %}" id="vax-note-items-{{ i }}-text" name="vax-note-items[{{ i }}][text]" data-name="vax-note-items[%index%][text]" data-id="vax-note-items-%index%-text" rows="4">{{ note.text }}</textarea>
+              <textarea class="govuk-textarea{% if note.errors.text %} govuk-textarea--error{% endif %}" id="vax-note-items-{{ i }}-text" name="vax-note-items[{{ i }}][text]" data-name="vax-note-items[%index%][text]" data-id="vax-note-items-%index%-text" aria-describedby="vax-note-items-{{ i }}-text-hint{% if note.errors.text %} vax-note-items-{{ i }}-text-error{% endif %}" rows="4">{{ note.text }}</textarea>
             </div>
 
             {% if notes | length > 1 %}
@@ -246,6 +249,10 @@
         var remove = item.querySelector('.moj-add-another__remove-button')
         if (remove) remove.textContent = 'Remove note ' + (i + 1)
         show(item.querySelector('.js-note-hr'), many)
+        // The note's hint follows its box's new number.
+        var text = item.querySelector('textarea')
+        var hint = item.querySelector('.js-note-text-hint')
+        if (text && hint) { hint.id = text.id + '-hint'; text.setAttribute('aria-describedby', hint.id) }
         // MoJ's renumbering points the label at the hidden fields next to
         // it: point it back at the search box.
         var box = item.querySelector('.autocomplete__input')

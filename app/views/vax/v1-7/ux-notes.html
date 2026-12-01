@@ -204,33 +204,33 @@
       <li>Back link “Back to ‘My tasks’”.</li>
       <li>Caption: farm name. Heading “TB vaccination task number [number]”.</li>
       <li>CPH information: CPH number, keeper name, contact number, email address, address.</li>
-      <li>Prepare for the farm visit: 4 numbered steps, “You can refresh the vaccination list if needed.”, “Create vaccination list” button.</li>
+      <li>Prepare for the farm visit: 4 numbered steps, “You can create the list again to check it includes all cattle.”, “Create vaccination list” button.</li>
       <li>“Important” banner when the list is still up to date.</li>
       <li>One section per list, newest first, headed “Vaccination list: [date]”.</li>
-      <li>Close work order section with a “Close task” button.</li>
+      <li>Close task section with a “Close task” button.</li>
     </ul>
     <h3>Where data comes from</h3><p class="todo">To fill in.</p>
     <h3>Interaction rules</h3>
     <p><strong>Create vaccination list</strong></p>
     <ul>
-      <li>Makes a new list dated today, unless nothing on it would change – then no list is made and the “Important – The latest vaccination list is still up to date” banner shows.</li>
+      <li>Makes a new list dated today, unless nothing on it would change – then no list is made and the “Important – No new vaccination list created – Nothing has changed since [date], so you do not need a new list.” banner shows.</li>
       <li>Exception: once the latest list has been reported on, a new list is always made (a reported list can’t be downloaded).</li>
       <li>If the latest list was made today and hasn’t been reported on, the new list replaces it (so two lists never share a heading). On another day, both stay.</li>
       <li>After creating, focus and scroll move to the new list’s download link (or to the banner).</li>
     </ul>
     <p><strong>A list not yet reported on</strong></p>
     <ul>
-      <li>“Download vaccination list (opens in a new tab)” – grey “Ready” tag. Opens the printable list as it was when made.</li>
-      <li>“Report vaccination status” – newest list only. Hint “[N] cattle to report”: before any report, every animal on the list (the vet decides about ineligible ones); after a report, what that report left.</li>
+      <li>“Download vaccination list (opens in new tab)” – grey “Ready” tag. Opens the printable list as it was when made.</li>
+      <li>“Report vaccination status” – newest list only. Hint “[N] cattle eligible to vaccinate” – the exact number to vaccinate, so the vet can prepare doses. <strong>Eligibility:</strong> every animal on the list, except cattle vaccinated in the last 12 months and calves under 21 days old (too young); after a report, cattle already reported are left out too (cattle not presented still count). The printed list itself still shows every animal. Pinecone Grove: 407 on the list − 24 vaccinated in the last 12 months − 55 under 21 days = 328.</li>
       <li>Status: blue “To do”, or green “In progress” once the report has started.</li>
       <li>The first report goes straight to the vaccination date (5). Later reports start afresh: answers cleared, cattle already reported carried as reported.</li>
     </ul>
     <p><strong>A list reported on</strong></p>
     <ul>
-      <li>“Report vaccination status” – “Completed”, hint “[N] cattle reported, view report for details” and, if any are left, “[N] cattle still need reporting”.</li>
-      <li>“View vaccination report [CPH] [date] (opens in a new tab)” – green “Ready to view”, hint “The keeper was sent a copy via email”. Opens the vaccinated cattle report.</li>
+      <li>“Report vaccination status” – “Completed”; if any cattle are still eligible, hint “Some cattle are still eligible to vaccinate. Create a new vaccination list to see how many.”</li>
+      <li>“Vaccinated cattle report [CPH] [date] (opens in new tab)” – green “Ready to view”, hint “[N] cattle reported. We emailed a copy to the keeper.” Opens the vaccinated cattle report.</li>
     </ul>
-    <p><strong>Close work order</strong></p>
+    <p><strong>Close task</strong></p>
     <ul>
       <li>Shown once a report has been submitted.</li>
       <li>“Close task” marks the task complete (today’s date) and goes to My tasks.</li>
@@ -366,7 +366,7 @@
     <ul>
       <li>Hint “Selecting ‘Yes’ marks all eligible cattle as vaccinated. You can change this before submitting.”</li>
       <li>Yes / No radios.</li>
-      <li>“Which cattle are eligible?” details: never vaccinated, or last vaccinated more than 12 months ago.</li>
+      <li>“Which cattle are eligible?” details: more than 21 days old and never vaccinated, or last vaccinated more than 12 months ago.</li>
     </ul>
     <h3>Where data comes from</h3><p class="todo">To fill in.</p>
     <h3>Interaction rules</h3>
@@ -423,7 +423,7 @@
     <h3>Elements</h3>
     <ul>
       <li>Per note: “Note 1” (or “Note 1 of 2”), “Search for an animal” – “Enter the last 4 digits of the ear tag number” (autocomplete).</li>
-      <li>Once an animal is picked: Animal details (Date of birth, Sex, Breed, Last vaccination date) and “Enter a note for this animal”.</li>
+      <li>Once an animal is picked: Animal details in two columns (Date of birth, Sex, Breed, Last vaccination date) and “Enter a note for this animal” with the hint “For example, if the animal had a partial dose.”</li>
       <li>“Remove note N” under each note when there is more than one, with a line after it.</li>
       <li>“Add another note”, “Continue and save”, “Save and continue later”.</li>
     </ul>
@@ -441,7 +441,7 @@
       <li>Search empty or under 4 digits: <span class="msg">Search for an animal by entering the 4 last digits of the official ear tag</span></li>
       <li>Digits match no animal: <span class="msg">No animal on the list has an ear tag ending in [digits]</span></li>
       <li>Digits match more than one and none picked: <span class="msg">More than one animal ends in [digits] – choose one from the list</span></li>
-      <li>Note empty: <span class="msg">You must enter a note</span></li>
+      <li>Note empty: <span class="msg">You must enter a comment</span></li>
     </ul>
     <h3>Data saved</h3><ul><li>The notes – <code>vax-notes</code> (animal, note).</li></ul>
     <h3>Accessibility</h3><p class="todo">To be worked out.</p>
@@ -469,8 +469,8 @@
     <h3>Elements</h3>
     <ul>
       <li>Per animal: “Animal 1” (or “Animal 1 of 2”), “Search for an animal” – “Enter the official ear tag number” and a Search button.</li>
-      <li>Once found: Animal details (Date of birth, Sex, Breed, Last vaccination date), “Was this animal vaccinated?” Yes / No. No reveals “Why wasn’t the animal vaccinated?”: For slaughter in the near future, Intended for export, Intended for germplasm production, Keeper declined vaccination, Clinical condition prevents vaccination, Animal is deceased, Vaccinated recently, Too young to vaccinate.</li>
-      <li>“Enter a note for this animal (optional)”.</li>
+      <li>Once found: Animal details as a summary list (Date of birth, Sex, Breed, Last vaccination date), “Was this animal vaccinated?” Yes / No. No reveals “Why was this animal not vaccinated?”: Intended for slaughter in the near future, Intended for export, Intended for germplasm production, Keeper declined vaccination, Clinical condition prevents vaccination, Animal has died, Vaccinated in the last 12 months, Animal under 21 days old.</li>
+      <li>“Enter a comment for this animal (optional)”, hint “For example, if the animal had a partial dose.”</li>
       <li>“Remove animal N”, “Add another animal”.</li>
       <li>Unidentified cattle: “Some cattle could not be identified” checkbox, revealing “How many cattle could not be identified?”.</li>
     </ul>
@@ -487,7 +487,7 @@
     <ul>
       <li>Tag empty or not found: <span class="msg">You must enter a valid ear tag number</span></li>
       <li>Found but no answer to “Was this animal vaccinated?”: <span class="msg">Select ‘Yes’ if the animal was vaccinated</span></li>
-      <li>Unidentified ticked without a whole number of 1 or more: <span class="msg">You must enter a number</span></li>
+      <li>Unidentified ticked without a whole number of 1 or more: <span class="msg">Enter how many cattle could not be identified</span></li>
     </ul>
     <h3>Data saved</h3>
     <ul>
@@ -505,7 +505,7 @@
     <h3>Elements</h3>
     <ul>
       <li>Vaccine details: Date of vaccination, Is the job complete?, batch number, batch expiry, diluent number, diluent expiry.</li>
-      <li>Vaccinated cattle: Vaccinated cattle [n], Ineligible cattle [n].</li>
+      <li>Vaccination summary – Cattle information: Total on the farm (every animal on the list), Total cattle to vaccinate (not “Not eligible” on the record and not done in an earlier report), Vaccinated cattle, Cattle that could not be vaccinated (not vaccinated, with a reason from screen 7 other than not presented; Change goes to 7), Remaining cattle to vaccinate (not vaccinated, no reason: not presented). Then “Cattle not vaccinated by reason”: only reasons given that have cattle (not presented is the remaining row, so not repeated), as a summary only, no Change. Only Vaccinated cattle (9b) and Cattle that could not be vaccinated (7) can be changed; both return to check answers. Cattle given “Too young” show “Animal under 21 days old” in the cattle list.</li>
       <li>Every animal on the list, page by page (“Page N of M — cattle range …”), with its row number, ear tag, what was recorded and Change. A “Notes” row under an animal with a note.</li>
       <li>Cattle not on the vaccination list: Added cattle [n] (always shown), Unidentified cattle [n] (only if reported), each added animal with its result and note.</li>
       <li>Now submit your vaccination details: declaration, “Submit vaccination details”, “Save and continue later”.</li>

@@ -236,14 +236,17 @@
           <div>
             <span class="report-field__label">Number of cattle vaccinated</span>
             <p class="report-field__value">{{ vaccinatedCount }}</p>
+            {# Commented out for now – may not be needed. The route still works
+               out notVaccinated (total, and reasons most first).
             {% if spacedTags %}
               <span class="report-field__label report-field__label--next">Number of cattle not vaccinated</span>
               <p class="report-field__value">{{ notVaccinated.total }}</p>
             {% endif %}
+            #}
           </div>
+          {# Commented out for now, with the number above.
           {% if spacedTags %}
             <div>
-              {# Why, reason by reason, most first. #}
               {% if notVaccinated.reasons | length %}
                 <table class="report-reasons">
                   <caption class="report-field__label">Cattle not vaccinated, by reason</caption>
@@ -254,6 +257,7 @@
               {% endif %}
             </div>
           {% endif %}
+          #}
         </div>
 
         <h2 class="report__heading">Vaccinated cattle</h2>

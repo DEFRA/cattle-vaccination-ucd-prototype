@@ -67,7 +67,7 @@
       <li>Take the list with you to the farm.</li>
       <li>Return and report the vaccination status of the cattle.</li>
     </ol>
-    <p class="govuk-body">You can refresh the vaccination list if needed.</p>
+    <p class="govuk-body">You can create the list again to check it includes all cattle.</p>
 
     <form method="post" action="/vax/v1-7/create-vaccination-list">
       <button type="submit" class="govuk-button" data-module="govuk-button">Create vaccination list</button>
@@ -81,8 +81,8 @@
           <h2 class="govuk-notification-banner__title" id="list-up-to-date-title">Important</h2>
         </div>
         <div class="govuk-notification-banner__content">
-          <p class="govuk-notification-banner__heading">The latest vaccination list is still up to date</p>
-          <p class="govuk-body">Nothing has changed since it was made, so a new list was not created. Download the list dated {{ (lists | last).date }}.</p>
+          <p class="govuk-notification-banner__heading">No new vaccination list created</p>
+          <p class="govuk-body">Nothing has changed since {{ latestListLong or (lists | last).date }}, so you do not need a new list.</p>
         </div>
       </div>
     {% endif %}
@@ -103,19 +103,19 @@
               <div>Report vaccination status</div>
               {# Second line: cattle the report left still to report (none
                  once every eligible animal is reported). #}
-              <div id="list-{{ n }}-report-hint" class="govuk-task-list__hint">
-                {{ report.reported }} cattle reported, view report for details
-                {%- if report.toReport %}<br>{{ report.toReport }} cattle still need reporting{% endif %}
-              </div>
+              {% set stillEligible = report.eligibleLeft if report.eligibleLeft is defined else report.toReport %}
+              {% if stillEligible %}
+                <div id="list-{{ n }}-report-hint" class="govuk-task-list__hint">Some cattle are still eligible to vaccinate. Create a new vaccination list to see how many.</div>
+              {% endif %}
             </div>
             <div class="govuk-task-list__status" id="list-{{ n }}-report-status">Completed</div>
           </li>
           <li class="govuk-task-list__item govuk-task-list__item--with-link">
             <div class="govuk-task-list__name-and-hint">
               <a class="govuk-link govuk-task-list__link" href="/vax/vaxreport_v1?report={{ report.number }}" target="_blank" rel="noopener noreferrer" aria-describedby="list-{{ n }}-cattle-report-hint list-{{ n }}-cattle-report-status">
-                View vaccination report {{ vaxFarm.cph }} {{ report.date }} (opens in a new tab)
+                Vaccinated cattle report {{ vaxFarm.cph }} {{ report.date }} (opens in new tab)
               </a>
-              <div id="list-{{ n }}-cattle-report-hint" class="govuk-task-list__hint">The keeper was sent a copy via email</div>
+              <div id="list-{{ n }}-cattle-report-hint" class="govuk-task-list__hint">{{ report.reported }} cattle reported. We emailed a copy to the keeper.</div>
             </div>
             <div class="govuk-task-list__status" id="list-{{ n }}-cattle-report-status">
               <strong class="govuk-tag govuk-tag--green app-tag--nowrap">Ready to view</strong>
@@ -125,7 +125,7 @@
           <li class="govuk-task-list__item govuk-task-list__item--with-link">
             <div class="govuk-task-list__name-and-hint">
               <a class="govuk-link govuk-task-list__link"{% if isLatest %} id="latest-list"{% endif %} href="/vax/vaccination-listv4?cph={{ vaxFarm.cph }}&amp;list={{ n }}" target="_blank" rel="noopener noreferrer" aria-describedby="list-{{ n }}-download-status">
-                Download vaccination list (opens in a new tab)
+                Download vaccination list (opens in new tab)
               </a>
             </div>
             <div class="govuk-task-list__status" id="list-{{ n }}-download-status">
@@ -138,7 +138,7 @@
                 <a class="govuk-link govuk-task-list__link" href="{{ '/vax/v1-7/start-report' if reports | length else '/vax/v1-7/5-vaccination-date' }}" aria-describedby="list-{{ n }}-report-hint list-{{ n }}-report-status">
                   Report vaccination status
                 </a>
-                <div id="list-{{ n }}-report-hint" class="govuk-task-list__hint">{{ list.toReport if list.toReport is defined else cattleToVaccinate }} cattle to report</div>
+                <div id="list-{{ n }}-report-hint" class="govuk-task-list__hint">{{ list.toReport if list.toReport is defined else cattleToVaccinate }} cattle eligible to vaccinate</div>
               </div>
               <div class="govuk-task-list__status" id="list-{{ n }}-report-status">
                 {% if reportStarted %}
@@ -156,7 +156,7 @@
     {# Once a report is in, the vet can close the task. The button goes
        back to My tasks for now. #}
     {% if reports | length %}
-      <h2 class="govuk-heading-m">Close work order</h2>
+      <h2 class="govuk-heading-m">Close task</h2>
       <p class="govuk-body">You can close this task if there is no need to return to the farm to vaccinate the remaining cattle.</p>
       <p class="govuk-body">If another visit to the farm is needed after this task is closed, an APHA administrator can create a TB vaccination task.</p>
       <form action="/vax/v1-7/close-task" method="post" novalidate>

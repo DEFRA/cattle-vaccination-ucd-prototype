@@ -76,27 +76,49 @@
       {% endfor %}
     </dl>
 
-    <h2 class="govuk-heading-m">Vaccinated cattle</h2>
-    <dl class="govuk-summary-list govuk-!-margin-bottom-9">
+    {# Vaccination summary (Figma 362:13592), counted by vaxV17Summary in
+       routes.js. #}
+    <h2 class="govuk-heading-m">Vaccination summary</h2>
+    <h3 class="govuk-heading-s govuk-!-margin-bottom-2">Cattle information</h3>
+    <dl class="govuk-summary-list govuk-!-margin-bottom-6">
+      <div class="govuk-summary-list__row govuk-summary-list__row--no-actions">
+        <dt class="govuk-summary-list__key">Total cattle on the farm</dt>
+        <dd class="govuk-summary-list__value">{{ summary.total }}</dd>
+      </div>
+      <div class="govuk-summary-list__row govuk-summary-list__row--no-actions">
+        <dt class="govuk-summary-list__key">Total cattle to vaccinate</dt>
+        <dd class="govuk-summary-list__value">{{ summary.toVaccinate }}</dd>
+      </div>
       <div class="govuk-summary-list__row">
         <dt class="govuk-summary-list__key">Vaccinated cattle</dt>
-        <dd class="govuk-summary-list__value">{{ vaccinatedCount }}</dd>
+        <dd class="govuk-summary-list__value">{{ summary.vaccinated }}</dd>
         {% if not readOnly %}<dd class="govuk-summary-list__actions">
           <a class="govuk-link" href="/vax/v1-7/9b-vaccinated-cattle?from=check">Change<span class="govuk-visually-hidden"> vaccinated cattle</span></a>
         </dd>{% endif %}
       </div>
-      {# Not vaccinated and not eligible – too young, recently vaccinated,
-         or done in an earlier report (worked out in routes.js). Change
-         opens the vaccinated cattle screen, where the vet can override an
-         animal marked "Not eligible" on its record. #}
       <div class="govuk-summary-list__row">
-        <dt class="govuk-summary-list__key">Ineligible cattle</dt>
-        <dd class="govuk-summary-list__value">{{ ineligibleCount }}</dd>
+        <dt class="govuk-summary-list__key">Cattle that could not be vaccinated</dt>
+        <dd class="govuk-summary-list__value">{{ summary.couldNot }}</dd>
         {% if not readOnly %}<dd class="govuk-summary-list__actions">
-          <a class="govuk-link" href="/vax/v1-7/9b-vaccinated-cattle?from=check">Change<span class="govuk-visually-hidden"> ineligible cattle</span></a>
+          <a class="govuk-link" href="/vax/v1-7/7-why-not-vaccinated?from=check">Change<span class="govuk-visually-hidden"> cattle that could not be vaccinated</span></a>
         </dd>{% endif %}
       </div>
+      <div class="govuk-summary-list__row govuk-summary-list__row--no-actions">
+        <dt class="govuk-summary-list__key">Remaining cattle to vaccinate</dt>
+        <dd class="govuk-summary-list__value">{{ summary.remaining }}</dd>
+      </div>
     </dl>
+    {% if summary.reasons | length %}
+      <h3 class="govuk-heading-s govuk-!-margin-bottom-2">Cattle not vaccinated by reason</h3>
+      <dl class="govuk-summary-list govuk-!-margin-bottom-9">
+        {% for r in summary.reasons %}
+          <div class="govuk-summary-list__row govuk-summary-list__row--no-actions">
+            <dt class="govuk-summary-list__key">{{ r.label }}</dt>
+            <dd class="govuk-summary-list__value">{{ r.count }}</dd>
+          </div>
+        {% endfor %}
+      </dl>
+    {% endif %}
 
     {% for p in cattlePages %}
       <h2 class="govuk-heading-m">Page {{ p.page }} of {{ totalPages }} — cattle range {{ p.range }}</h2>
@@ -105,7 +127,7 @@
           {% set note = animalNotes[animal.id] %}
           {% set fifth = loop.index % 5 == 0 and not loop.last %}
           <div class="govuk-summary-list__row{% if animal.earlier or readOnly %} govuk-summary-list__row--no-actions{% endif %}{% if note %} govuk-summary-list__row--no-border{% elif fifth %} app-row--fifth{% endif %}" id="animal-{{ animal.id }}">
-            <dt class="govuk-summary-list__key"><span class="app-row-number">{{ animal.number }}</span>{% if animal.isDuplicate %}{{ animal.tagStart }}<span class="app-last4--duplicate" title="Another animal on this farm shares the last 4 digits of this ear tag">{{ animal.last4 }}</span>{% else %}{{ animal.tag }}{% endif %}</dt>
+            <dt class="govuk-summary-list__key app-tag"><span class="app-row-number">{{ animal.number }}</span>{{ animal.tagStart }}<strong class="app-last4{% if animal.isDuplicate %} app-last4--duplicate{% endif %}"{% if animal.isDuplicate %} title="Another animal on this farm shares the last 4 digits of this ear tag"{% endif %}>{{ animal.last4 }}</strong></dt>
             {# "Animal was not presented" (screen 15) shows as a dash, like an
                animal with no answer: quicker to scan. #}
             {# Reasons without "Not eligible: " in front, e.g. "Too young",
@@ -113,6 +135,7 @@
             {% set shown = animal.value | replace('Not eligible: ', '') %}
             {% if shown != animal.value %}{% set shown = (shown.charAt(0) | upper) + shown.slice(1) %}{% endif %}
             {% if animal.value == 'Not eligible: not present on the CPH' %}{% set shown = 'Not at location' %}{% endif %}
+            {% if animal.value == 'Not eligible: too young' %}{% set shown = 'Animal under 21 days old' %}{% endif %}
             <dd class="govuk-summary-list__value">{{ '—' if animal.value == 'Animal was not presented' else shown }}</dd>
             {# Reported in an earlier report: done, so no actions. #}
             {% if not readOnly and not animal.earlier %}<dd class="govuk-summary-list__actions">
@@ -156,7 +179,7 @@
         {% for animal in unexpectedCattle %}
           {% set fifth = loop.index % 5 == 0 and not loop.last %}
           <div class="govuk-summary-list__row{% if readOnly %} govuk-summary-list__row--no-actions{% endif %}{% if animal.note %} govuk-summary-list__row--no-border{% elif fifth %} app-row--fifth{% endif %}">
-            <dt class="govuk-summary-list__key">{{ animal.tag }}</dt>
+            <dt class="govuk-summary-list__key app-tag">{{ animal.tag.slice(0, -4) }}<strong class="app-last4">{{ animal.tag.slice(-4) }}</strong></dt>
             <dd class="govuk-summary-list__value">{{ animal.value }}</dd>
             {% if not readOnly %}<dd class="govuk-summary-list__actions">
               <a class="govuk-link" href="/vax/v1-7/13-enter-unexpected-cattle">Change<span class="govuk-visually-hidden"> {{ animal.tag }}</span></a>
@@ -198,11 +221,14 @@
   .app-cattle-list .app-row-number {
     display: inline-block;
     min-width: 2.5em;
-    padding-right: 10px;
+    padding-right: 20px;
     text-align: right;
     font-weight: 400;
     font-variant-numeric: tabular-nums;
   }
+  /* Ear tags: regular weight, only the last 4 digits bold. */
+  .app-cattle-list .app-tag { font-weight: 400; }
+  .app-cattle-list .app-last4 { font-weight: 700; }
   /* Marked in the template rather than nth-child, as a note adds a row. */
   .app-cattle-list .app-row--fifth { border-bottom: 3px solid #0b0c0c; }
   /* Number and ear tag stay on one line; the note column wraps instead. */

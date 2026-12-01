@@ -24,7 +24,7 @@
 {% endblock %}
 
 {% block beforeContent %}
-  <a href="/vax/v1-7/6-vaccine-batch" class="govuk-back-link">Back</a>
+  <a href="{{ backHref or '/vax/v1-7/6-vaccine-batch' }}" class="govuk-back-link">Back</a>
 {% endblock %}
 
 {% block content %}
@@ -66,7 +66,7 @@
           <div class="govuk-checkboxes" data-module="govuk-checkboxes">
             <div class="govuk-checkboxes__item">
               <input class="govuk-checkboxes__input" id="not-vaccinated-reason" name="not-vaccinated-reason" type="checkbox" value="slaughter"{% if 'slaughter' in (data['not-vaccinated-reason'] or []) %} checked{% endif %}>
-              <label class="govuk-label govuk-checkboxes__label" for="not-vaccinated-reason">For slaughter in the near future</label>
+              <label class="govuk-label govuk-checkboxes__label" for="not-vaccinated-reason">Intended for slaughter in the near future</label>
             </div>
             <div class="govuk-checkboxes__item">
               <input class="govuk-checkboxes__input" id="not-vaccinated-reason-2" name="not-vaccinated-reason" type="checkbox" value="export"{% if 'export' in (data['not-vaccinated-reason'] or []) %} checked{% endif %}>
@@ -78,7 +78,7 @@
             </div>
             <div class="govuk-checkboxes__item">
               <input class="govuk-checkboxes__input" id="not-vaccinated-reason-4" name="not-vaccinated-reason" type="checkbox" value="not-present"{% if 'not-present' in (data['not-vaccinated-reason'] or []) %} checked{% endif %}>
-              <label class="govuk-label govuk-checkboxes__label" for="not-vaccinated-reason-4">Not at location</label>
+              <label class="govuk-label govuk-checkboxes__label" for="not-vaccinated-reason-4">Animal not at the location</label>
             </div>
             <div class="govuk-checkboxes__item">
               <input class="govuk-checkboxes__input" id="not-vaccinated-reason-5" name="not-vaccinated-reason" type="checkbox" value="keeper-declined"{% if 'keeper-declined' in (data['not-vaccinated-reason'] or []) %} checked{% endif %}>
@@ -90,11 +90,11 @@
             </div>
             <div class="govuk-checkboxes__item">
               <input class="govuk-checkboxes__input" id="not-vaccinated-reason-7" name="not-vaccinated-reason" type="checkbox" value="deceased"{% if 'deceased' in (data['not-vaccinated-reason'] or []) %} checked{% endif %}>
-              <label class="govuk-label govuk-checkboxes__label" for="not-vaccinated-reason-7">Animal is dead</label>
+              <label class="govuk-label govuk-checkboxes__label" for="not-vaccinated-reason-7">Animal has died</label>
             </div>
             <div class="govuk-checkboxes__item">
               <input class="govuk-checkboxes__input" id="not-vaccinated-reason-8" name="not-vaccinated-reason" type="checkbox" value="too-young"{% if 'too-young' in (data['not-vaccinated-reason'] or []) %} checked{% endif %}>
-              <label class="govuk-label govuk-checkboxes__label" for="not-vaccinated-reason-8">Too young to vaccinate</label>
+              <label class="govuk-label govuk-checkboxes__label" for="not-vaccinated-reason-8">Animal under 21 days old</label>
             </div>
             <div class="govuk-checkboxes__divider">Or</div>
             {# Exclusive: ticking it clears the reasons, and a reason clears it. #}
