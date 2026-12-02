@@ -50,13 +50,28 @@
     <h1 class="govuk-heading-l">TB vaccination task number <span class="app-nowrap">{{ vaxFarm.taskNumber }}</span></h1>
 
     <h2 class="govuk-heading-m">CPH information</h2>
-    <p class="govuk-body govuk-!-margin-bottom-7">
-      CPH number: {{ vaxFarm.cph }}<br>
-      Keeper name: {{ vaxFarm.keeper }}<br>
-      Contact number: {{ vaxFarm.phone }}<br>
-      Email address: {{ vaxFarm.email }}<br>
-      Address: {{ vaxFarm.address }}
-    </p>
+    <dl class="govuk-summary-list govuk-summary-list--no-border govuk-!-margin-bottom-7">
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">CPH number</dt>
+        <dd class="govuk-summary-list__value">{{ vaxFarm.cph }}</dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Keeper name</dt>
+        <dd class="govuk-summary-list__value">{{ vaxFarm.keeper }}</dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Contact number</dt>
+        <dd class="govuk-summary-list__value">{{ vaxFarm.phone }}</dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Email address</dt>
+        <dd class="govuk-summary-list__value">{{ vaxFarm.email }}</dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Address</dt>
+        <dd class="govuk-summary-list__value">{{ vaxFarm.address }}</dd>
+      </div>
+    </dl>
 
     <h2 class="govuk-heading-m" id="vaccination-lists">Prepare for the farm visit</h2>
 
