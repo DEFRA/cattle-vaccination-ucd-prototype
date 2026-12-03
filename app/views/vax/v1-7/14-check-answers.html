@@ -46,12 +46,6 @@
           <a class="govuk-link" href="/vax/v1-7/5-vaccination-date?from=check">Change<span class="govuk-visually-hidden"> date of vaccination</span></a>
         </dd>{% endif %}
       </div>
-      {# Worked out from the report: Yes when every animal on the holding has
-         been reported (vaccinated or given a reason). Nothing to change here. #}
-      <div class="govuk-summary-list__row govuk-summary-list__row--no-actions">
-        <dt class="govuk-summary-list__key">Is the job complete?</dt>
-        <dd class="govuk-summary-list__value">{{ jobComplete }}</dd>
-      </div>
       {# dec26 has one batch only (page 4), so its rows are not numbered. #}
       {% for batch in batches %}
         <div class="govuk-summary-list__row govuk-summary-list__row--no-border">

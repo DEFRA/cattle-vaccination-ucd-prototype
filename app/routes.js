@@ -13416,29 +13416,9 @@ router.post(VAX_SELECT_BASE + '/:reason', function (req, res) {
 // data['vax-vaccinated-cattle'], a list of ear tags.
 
 // Why each animal in this report was not vaccinated: { ear tag: comment }.
-// v1-7: cattle on the list still to report – not vaccinated and given no
-// reason in this report or an earlier one. "Animal was not presented"
-// doesn't count as a reason, and nor does being too young on the list
-// unless "Too young" was given; vaccinated in the last 12 months on the
-// record does count. None left: the report is complete.
-function vaxV17ToReport (data) {
-  const vaccinated = data['vax-vaccinated-cattle'] || []
-  const reasons = vaxCurrentReasons(data)
-  const previous = vaxPreviouslyReported(data)
-  const notPresented = 'Animal was not presented'
-  return buildVaxListRows(vaxCphOf(data), 'v1-3').filter(function (row) {
-    const id = row.officialId
-    if (vaccinated.includes(id)) return false
-    if (reasons[id] && reasons[id] !== notPresented) return false
-    if (previous[id] && previous[id] !== notPresented) return false
-    if (/^Not eligible: vaccinated/.test(row.note || '')) return false
-    return true
-  }).length
-}
-
-// v1-7: cattle on the list still eligible to vaccinate – as vaxV17ToReport,
-// but leaving out calves too young on the list (they can't be vaccinated
-// yet, given "Too young" or not).
+// v1-7: cattle on the list still eligible to vaccinate – not "Not
+// eligible" on the list, not vaccinated, and given no reason (other than
+// "Animal was not presented") in this report or an earlier one.
 function vaxV17EligibleToVaccinate (data) {
   const vaccinated = data['vax-vaccinated-cattle'] || []
   const reasons = data['vax-report-submitted'] === 'yes' || data['vax-report-in-progress'] ? vaxCurrentReasons(data) : {}
@@ -13908,7 +13888,8 @@ router.post(['/vax/v1-6/12-submitted', '/vax/dec26/12-submitted', '/vax/v1-7/17-
   // dec26 / v1-7: the task list adds a new task only while eligible cattle
   // are still to report.
   if (vaxDec26Like(vaxBase(req))) {
-    data['vax-report-to-report'] = vaxBase(req) === VAX_V17 ? vaxV17ToReport(data) : vaxEligibleToReport(data)
+    // v1-7: the "Remaining cattle to vaccinate" count on check answers.
+    data['vax-report-to-report'] = vaxBase(req) === VAX_V17 ? vaxV17Summary(data).remaining : vaxEligibleToReport(data)
     data['vax-report-complete'] = data['vax-report-to-report'] ? 'no' : 'yes'
   }
   // Keep this report's own answers, so the next report can start afresh
@@ -14129,7 +14110,7 @@ function vaxRenderCheck (req, res, readOnly, dataOverride) {
     unidentifiedCount: v17 && data['vax-unidentified'] === 'yes' ? data['vax-unidentified-count'] : '',
     farm: herdData[vaxCphOf(data)].farm,
     vaccinationDate: vaxFormatDate(data['vaccination-date-day'], data['vaccination-date-month'], data['vaccination-date-year']),
-    jobComplete: (base === VAX_V17 ? !vaxV17ToReport(data) : vaxDec26Like(base) ? !vaxEligibleToReport(data) : vaxReportComplete(data)) ? 'Yes' : 'No',
+    jobComplete: (vaxDec26Like(base) ? !vaxEligibleToReport(data) : vaxReportComplete(data)) ? 'Yes' : 'No',
     batches: batches.map(function (b, i) {
       return {
         number: i + 1,

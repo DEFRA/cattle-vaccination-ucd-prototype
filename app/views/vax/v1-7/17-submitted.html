@@ -2,14 +2,11 @@
 
 {# v1-7 screen 17, after "Submit vaccination details" on 14. Two versions,
    from data['vax-report-complete'] (set by the submit route in routes.js,
-   see vaxV17ToReport):
-     complete – every animal on the list has an answer: vaccinated, a
-                reason (not "Animal was not presented"), or vaccinated in
-                the last 12 months on its record. Figma "Full report -
-                Success screen" (node 483:15228).
-     part     – at least one animal still to report: not presented, no
-                answer, or too young on the list but not given "Too young".
-                Figma node 378:29606.
+   the "Remaining cattle to vaccinate" count on check answers, see
+   vaxV17Summary):
+     complete – remaining is 0. Figma "Full report - Success screen"
+                (node 483:15228).
+     part     – remaining is more than 0. Figma node 378:29606.
    We have the keeper's email address, so both say the report was emailed. #}
 
 {% set complete = data['vax-report-complete'] == 'yes' %}
