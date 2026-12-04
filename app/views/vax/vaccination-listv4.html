@@ -46,11 +46,17 @@
     .sheet {
       max-width: 210mm;
       margin: 0 auto 24px;
-      padding: 18px;
+      /* Less room under the footer, as when printed. */
+      padding: 18px 18px 6px;
       background: #ffffff;
       border: 2px solid #0b0c0c;
     }
     .sheet--compact { font-size: 14px; }
+    /* Page 2 onwards (not the slip): room at the top for the clipboard
+       clip, as when printed. */
+    /* Page 2 onwards (not the slip): room at the top for the clipboard
+       clip, as when printed. */
+    .sheet--continued { padding-top: 8mm; }
 
     .sheet-header,
     .sheet-footer {
@@ -74,12 +80,15 @@
     .sheet-header__cph { font-weight: 700; text-align: left; }
     .sheet-footer {
       display: grid;
-      grid-template-columns: 1fr auto 1fr;
+      /* Range boxes keep their width; the farm line takes the room left
+         between them, so a long farm name can't push a box off the sheet. */
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 8px;
       margin-top: 4px;
       font-weight: 700;
     }
-    .sheet-footer__page { justify-self: center; font-size: 12pt; text-align: center; line-height: 1.2; }
-    /* Farm and CPH, on its own line above "Page X of Y". */
+    .sheet-footer__page { justify-self: center; font-size: 12pt; text-align: center; line-height: 1.1; }
+    /* CPH and list date on one line, "Page X of Y" under it. */
     .sheet-footer__farm { display: block; font-size: 11pt; font-weight: 400; }
     /* Pages 2 onwards: no rule under the header. */
     .sheet--continued .sheet-header { border-bottom: 0; }
@@ -160,7 +169,7 @@
       border-top: 1px solid #b1b4b6;
       border-bottom: 1px solid #b1b4b6;
     }
-    .record-table tbody.row--fifth td { border-bottom: 3px solid #0b0c0c; }
+    .record-table tbody.row--fifth td { border-bottom: 2px solid #0b0c0c; }
     .record-table tbody:last-child td { border-bottom: 1px solid #0b0c0c; }
 
     .record-table .col-number { text-align: right; }
@@ -227,16 +236,19 @@
       gap: 0;
       align-items: end;
     }
-    .slip__logo { display: block; height: 22mm; width: auto; }
+    .slip__logo { display: block; height: 24mm; width: auto; }
     /* Room between the logo and the line under it (beats the print
        rule that tightens page 1's header). */
     .sheet-header.slip__header { padding-bottom: 28px; margin-bottom: 8px; border-bottom: 1px solid #b1b4b6; }
-    .slip__title { margin: 0 0 4px; }
-    .slip__farm { margin: 0; font-weight: 400; font-size: 12pt; }
+    .slip__title { margin: 0 0 2px; }
+    .slip__farm { margin: 0; font-weight: 400; font-size: 12pt; line-height: 1.2; }
     /* Space between the farm line and the reference number. */
-    .slip__farm + .slip__farm { margin-top: 6px; }
+    .slip__farm + .slip__farm { margin-top: 2px; }
     .slip__intro { margin-top: 10px; font-size: 12pt; line-height: 1.3; }
     .slip__intro p { margin: 0 0 6px; }
+    /* "Keep this slip" follows the withdrawal values, which already have
+       space under them, so its heading needs less above it. */
+    .slip__intro .slip__heading { margin-top: 18px; }
     /* Rule above the page number, like the one under the heading. */
     .slip__heading { margin: 32px 0 12px; font-size: 19px; line-height: 1.2; }
     /* A grey line under a section, like the one under the slip heading. */
@@ -263,12 +275,14 @@
     /* The slip fills a whole A4 sheet and has no page number: it is
        handed to the keeper, apart from the list. */
     /* Letter-style margins: 10mm all round (shown on screen too). */
-    .slip { display: flex; flex-direction: column; min-height: 297mm; padding: 10mm; }
+    /* 20mm on the left so punch holes (12mm in, 6mm across) clear the
+       text. */
+    .slip { display: flex; flex-direction: column; min-height: 297mm; padding: 10mm 10mm 10mm 20mm; }
 
     @media print {
       body { padding: 0; background: #ffffff; }
       .toolbar { display: none; }
-      .sheet { max-width: none; margin: 0; padding: 6px; border: 1px solid #0b0c0c; }
+      .sheet { max-width: none; margin: 0; padding: 6px; border: 0; }
       .sheet + .sheet { break-before: page; page-break-before: always; }
       .record-table thead { display: table-header-group; }
       /* Shorter rows so 35 cattle (page 1) and 40 (later pages and the
@@ -289,18 +303,27 @@
       .entry-table th { padding-top: 1px; padding-bottom: 2px; }
       .entry-table td { height: 7.5mm; }
       .record-table tbody { break-inside: avoid; page-break-inside: avoid; }
+      /* Page 2 onwards (not the slip): room at the top so the clipboard
+         clip doesn't hide the first rows. */
+      .sheet--continued { padding-top: 8mm; }
       /* Two-line notes ("Not eligible: earliest vaccination DATE") must
          fit the 6.5mm row, or the rows grow and push the footer onto a
          sheet of its own. */
       td.col-notes { font-size: 9pt; }
+      .sheet-footer { gap: 4px; }
+      /* Duplicate last 4 digits: a shorter box with thinner lines, so two
+         duplicates on neighbouring rows don't merge into one black bar. */
+      .ear-tag__last4--duplicate { display: inline-block; line-height: 1; border-top-width: 2px; border-bottom-width: 2px; }
       /* A4 is 297mm; less the 5mm top and bottom page margins, with a
          little to spare so it never spills onto a second sheet. */
       /* The slip prints on its own page style with 10mm margins, like a
          letter: 297mm less 20mm, with a little to spare. */
       /* No page margin (so the browser has nowhere to print its date and
          title), the 10mm margin is padding inside the slip instead. */
-      .slip { page: slip; min-height: 0; height: 296mm; padding: 10mm; border: 0; }
-      @page { size: A4 portrait; margin: 5mm 10mm; }
+      .slip { page: slip; min-height: 0; height: 296mm; padding: 10mm 10mm 10mm 20mm; border: 0; }
+      /* 5mm all round: as wide as most printers can print, so the list
+         gets the most room. */
+      @page { size: A4 portrait; margin: 5mm; }
       @page slip { size: A4 portrait; margin: 0; }
     }
   </style>
@@ -319,7 +342,7 @@
     {% set range = (sheetRows | first).earTagParts.last4 + '–' + (sheetRows | last).earTagParts.last4 %}
     <div class="sheet{% if compact %} sheet--compact{% endif %}{% if pageNumber > 1 %} sheet--continued{% endif %}">
 
-      {# Pages 2 onwards have no header: the farm and CPH are in the footer. #}
+      {# Pages 2 onwards have no header: the CPH and list date are in the footer. #}
       {% if pageNumber == 1 %}
         <div class="sheet-header sheet-header--stacked">
           {# Title, then the CPH and the task's reference number, smaller. #}
@@ -394,8 +417,7 @@
         <span class="range range--left">{{ range }}</span>
         <span class="sheet-footer__page">
           {# Page 1 already shows the farm and CPH at the top. #}
-          {% if pageNumber > 1 %}<span class="sheet-footer__farm">{{ farm }} - CPH: {{ cph }}</span>{% if taskNumber %}<span class="sheet-footer__farm">Reference number: {{ taskNumber }}</span>{% endif %}{% endif %}
-          Page {{ pageNumber }} of {{ totalPages }}
+          {% if pageNumber > 1 %}<span class="sheet-footer__farm">CPH: {{ cph }}<span class="sheet-header__sep" aria-hidden="true">|</span>List created on: {% if listDate %}{{ listDate }}{% else %}<span class="js-date-printed"></span>{% endif %}</span>{% endif %}Page {{ pageNumber }} of {{ totalPages }}
         </span>
         <span class="range">{{ range }}</span>
       </div>
@@ -403,7 +425,7 @@
   {% endfor %}
 
   {# Last sheet: blank rows for cattle that turn up but aren't on the list.
-     Same layout as page 2 onwards: 35 rows, heavy line after every 5th. #}
+     Same layout as page 2 onwards: 40 rows, heavy line after every 5th. #}
   <div class="sheet sheet--continued{% if compact %} sheet--compact{% endif %}">
     <table class="record-table">
       <thead>
@@ -416,7 +438,7 @@
           <th scope="col" class="col-notes">Notes</th>
         </tr>
       </thead>
-      {% for i in range(1, 36) %}
+      {% for i in range(1, 41) %}
         <tbody{% if i % 5 == 0 %} class="row--fifth"{% endif %}>
           <tr>
             <td class="col-check"><span class="tick-box"></span></td>
@@ -432,8 +454,7 @@
     <div class="sheet-footer">
       <span></span>
       <span class="sheet-footer__page">
-        <span class="sheet-footer__farm">{{ farm }} - CPH: {{ cph }} - Blank page for unexpected cattle</span>{% if taskNumber %}<span class="sheet-footer__farm">Reference number: {{ taskNumber }}</span>{% endif %}
-        Page {{ totalPages }} of {{ totalPages }}
+        <span class="sheet-footer__farm">CPH: {{ cph }}<span class="sheet-header__sep" aria-hidden="true">|</span>List created on: {% if listDate %}{{ listDate }}{% else %}<span class="js-date-printed"></span>{% endif %}</span>Page {{ totalPages }} of {{ totalPages }}
       </span>
       <span></span>
     </div>
@@ -446,7 +467,8 @@
       <img class="slip__logo" src="/public/images/apha-logo.png" alt="Animal and Plant Health Agency">
       <div>
         <h1 class="sheet-header__title slip__title">Bovine TB vaccination</h1>
-        <p class="slip__farm">{{ farm }} &mdash; CPH number: {{ cph }}</p>
+        <p class="slip__farm">{{ farm }}</p>
+        <p class="slip__farm">CPH number: {{ cph }}</p>
         {% if taskNumber %}<p class="slip__farm">Reference number: {{ taskNumber }}</p>{% endif %}
       </div>
     </div>
@@ -466,7 +488,7 @@
     </div>
     
 
-    <h2 class="slip__heading">Vaccine details</h2>
+    <h2 class="slip__heading">Vaccination details</h2>
     <div class="slip-fields">
       <div class="slip-field">
         <span class="slip-field__label">Vaccination date</span>
@@ -493,14 +515,14 @@
         <div class="slip-field__box"></div>
       </div>
     </div>
-    <h2 class="slip__heading">Medicine withdrawal period</h2>
+    <h2 class="slip__heading">Meat and milk withhold periods</h2>
     <div class="slip-fields">
       <div class="slip-field">
-        <span class="slip-field__label">Meat withhold</span>
-        <div class="slip-field__value">90 days</div>
+        <span class="slip-field__label">Meat withhold period</span>
+        <div class="slip-field__value">90 days from vaccination date</div>
       </div>
       <div class="slip-field">
-        <span class="slip-field__label">Milk withhold</span>
+        <span class="slip-field__label">Milk withhold period</span>
         <div class="slip-field__value">0 days</div>
       </div>
     </div>
@@ -508,8 +530,8 @@
     {# The grey line now sits under the regulations, closing the medicine
        section. #}
     <div class="slip__intro slip-fields--rule">
-      <h2 class="slip__heading">Veterinary medicine regulations</h2>
-      <p>Keep this slip with your medicine records. You must keep these details to meet medicine regulations and farm assurance scheme requirements.</p>
+        <h2 class="slip__heading">Keep this slip</h2>
+        <p>You must keep these details to meet medicine regulations and farm assurance scheme requirements.</p>
     </div>
 
 
@@ -524,7 +546,7 @@
     {# Telephone beside the practice: it may be the practice's number. #}
     <div class="slip-fields slip__signature">
       <div class="slip-field">
-        <span class="slip-field__label">Veterinary practice / APHA office</span>
+        <span class="slip-field__label">Veterinary practice or APHA office</span>
         <div class="slip-field__box"></div>
       </div>
       <div class="slip-field">

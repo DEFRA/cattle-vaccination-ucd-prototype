@@ -37,13 +37,8 @@
 {# The batch's fields. Index i numbers the field names; b holds any saved answers. #}
 {% macro batchFields(i, b) %}
   <div class="app-batch" data-batch>
-    <fieldset class="govuk-fieldset">
-      <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">
-        <h2 class="govuk-fieldset__heading">Vaccine batch</h2>
-      </legend>
-
       <div class="govuk-form-group" data-field="batch-number">
-        <label class="govuk-label" for="vaccine-batches-{{ i }}-batch-number">Vaccine batch number</label>
+        <label class="govuk-label govuk-label--s" for="vaccine-batches-{{ i }}-batch-number">Vaccine batch number</label>
         <div id="vaccine-batches-{{ i }}-batch-number-hint" class="govuk-hint">For example, 125007G</div>
         <p id="vaccine-batches-{{ i }}-batch-number-error" class="govuk-error-message" hidden>
           <span class="govuk-visually-hidden">Error:</span>
@@ -54,7 +49,7 @@
 
       <div class="govuk-form-group" data-field="expiry" data-date="vaccine">
         <fieldset class="govuk-fieldset" role="group" aria-describedby="vaccine-batches-{{ i }}-expiry-hint">
-          <legend class="govuk-fieldset__legend govuk-fieldset__legend--s app-legend-regular">Vaccine expiry date</legend>
+          <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">Vaccine expiry date</legend>
           <div id="vaccine-batches-{{ i }}-expiry-hint" class="govuk-hint">For example, 4 2033</div>
           <p id="vaccine-batches-{{ i }}-expiry-error" class="govuk-error-message" hidden>
             <span class="govuk-visually-hidden">Error:</span>
@@ -80,7 +75,7 @@
       </div>
 
       <div class="govuk-form-group" data-field="diluent-number">
-        <label class="govuk-label" for="vaccine-batches-{{ i }}-diluent-number">Diluent batch number</label>
+        <label class="govuk-label govuk-label--s" for="vaccine-batches-{{ i }}-diluent-number">Diluent batch number</label>
         <div id="vaccine-batches-{{ i }}-diluent-number-hint" class="govuk-hint">For example, 125007G</div>
         <p id="vaccine-batches-{{ i }}-diluent-number-error" class="govuk-error-message" hidden>
           <span class="govuk-visually-hidden">Error:</span>
@@ -91,7 +86,7 @@
 
       <div class="govuk-form-group" data-field="diluent" data-date="diluent">
         <fieldset class="govuk-fieldset" role="group" aria-describedby="vaccine-batches-{{ i }}-diluent-hint">
-          <legend class="govuk-fieldset__legend govuk-fieldset__legend--s app-legend-regular">Diluent expiry date</legend>
+          <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">Diluent expiry date</legend>
           <div id="vaccine-batches-{{ i }}-diluent-hint" class="govuk-hint">For example, 4 2033</div>
           <p id="vaccine-batches-{{ i }}-diluent-error" class="govuk-error-message" hidden>
             <span class="govuk-visually-hidden">Error:</span>
@@ -115,8 +110,6 @@
           </div>
         </fieldset>
       </div>
-
-    </fieldset>
   </div>
 {% endmacro %}
 <style>
@@ -124,8 +117,7 @@
      hidden attribute – keep them hidden until the script shows them. */
   .govuk-error-message[hidden], .govuk-error-summary[hidden],
   [data-error][hidden] { display: none; }
-  /* The expiry date legends read as field labels in the design. */
-  .app-legend-regular { font-weight: 400; }
+  /* Space between batches. */
   .app-batch { margin-bottom: 40px; }
 </style>
 
@@ -142,7 +134,7 @@
     </div>
 
     <span class="govuk-caption-l">Report TB vaccination for Pinecone Grove Farm</span>
-    <h1 class="govuk-heading-l">Enter vaccine batch details</h1>
+    <h1 class="govuk-heading-l">Enter vaccine details</h1>
 
     <form id="batch-form" action="{{ '/vax/v1-7/14-check-answers' if fromCheck else '/vax/v1-7/7-why-not-vaccinated' }}" method="post" novalidate>
 

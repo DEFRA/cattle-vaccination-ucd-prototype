@@ -1458,11 +1458,20 @@ if (v11AnimalsByCph[PINECONE_CPH]) {
     const t = candidates[i]; candidates[i] = candidates[j]; candidates[j] = t
   }
   const vaccinatedAt = {}
-  let firstOlderVaccinated = -1
+  // For testing, a few of the older group were vaccinated a little
+  // earlier (262 days ago), so they read "8.5 months ago".
+  let earlierVaccinated = {}
   candidates.slice(0, vaccinatedCount).forEach(function (rowIndex, n) {
     vaccinatedAt[rowIndex] = n < recentCount ? 'recent' : 'year'
   })
-  firstOlderVaccinated = Math.min.apply(null, Object.keys(vaccinatedAt).filter(function (k) { return vaccinatedAt[k] === 'year' }).map(Number))
+  Object.keys(vaccinatedAt).filter(function (k) { return vaccinatedAt[k] === 'year' })
+    .map(Number).sort(function (a, b) { return a - b })
+    .filter(function (k, n) { return n % 4 === 0 }) // every 4th: 5 of the 18
+    .forEach(function (k) { earlierVaccinated[k] = true })
+  // Two of them on page 1 instead (rows 10 and 28), so page 1 has some too.
+  Object.keys(earlierVaccinated).map(Number).sort(function (a, b) { return b - a }).slice(0, 2)
+    .forEach(function (k) { delete earlierVaccinated[k]; delete vaccinatedAt[k] })
+  ;[9, 27].forEach(function (k) { vaccinatedAt[k] = 'year'; earlierVaccinated[k] = true })
 
   const DAIRY_BREEDS = ['HF', 'HF', 'HF', 'HF', 'HF', 'HF', 'BF', 'FR', 'JE', 'AY']
   const MAX_DAYS = 10 * 365
@@ -1488,9 +1497,7 @@ if (v11AnimalsByCph[PINECONE_CPH]) {
     if (vaccinatedAt[i]) {
       // Two vaccination days, as a vet would do the herd in one or two
       // visits: about 6 weeks ago, and about 8 months ago.
-      // For testing, the first of the older group a little earlier – 262
-      // days, so it reads "8.5 months ago".
-      const vaxDaysAgo = vaccinatedAt[i] === 'recent' ? 45 : (i === firstOlderVaccinated ? 262 : 250)
+      const vaxDaysAgo = vaccinatedAt[i] === 'recent' ? 45 : (earlierVaccinated[i] ? 262 : 250)
       if (daysOld < vaxDaysAgo + 60) daysOld = vaxDaysAgo + 60 + Math.floor(rng() * 700)
       const vaccinatedOn = v5DaysAgo(vaxDaysAgo)
       changes.vaccinationStatus = 'Vaccinated'
@@ -12706,8 +12713,11 @@ router.post(['/vax/v1-6/create-vaccination-list', '/vax/dec26/create-vaccination
     const reports = data['vax-reports'] || []
     // v1-7: before any report, every animal on the list is to report on
     // (the vet decides about the ineligible ones); after one, what it left.
-    const toReport = reports.length ? reports[reports.length - 1].toReport
-      : vaxBase(req) === VAX_V17 ? buildVaxListRows(vaxCphOf(data), 'v1-3').length
+    // v1-7: the cattle still eligible to vaccinate. dec26: what the last
+    // report left, or every eligible animal before any report.
+    const toReport = vaxBase(req) === VAX_V17
+      ? vaxV17EligibleToVaccinate(reports.length ? data : { 'vax-cph': data['vax-cph'] })
+      : reports.length ? reports[reports.length - 1].toReport
         : vaxEligibleToReport({ 'vax-cph': data['vax-cph'] })
     // v1-7: a list made the same day as the latest one, which has no report
     // yet, replaces it – both would have the same heading. On another day,
@@ -12724,12 +12734,17 @@ router.post(['/vax/v1-6/create-vaccination-list', '/vax/dec26/create-vaccination
 // Show the "still up to date" message once, then let the kit render the page.
 router.get(['/vax/v1-6/2-cphtasklist2', '/vax/dec26/2-cphtasklist2', '/vax/v1-7/4-cph-task-list'], function (req, res, next) {
   res.locals.listUpToDate = req.session.vaxListMessage === 'up-to-date'
+  // The latest list's date in full ("11 November 2026"), for that message.
+  const latestList = (req.session.data['vax-lists'] || []).slice(-1)[0]
+  const latestOn = latestList ? new Date(latestList.date) : null
+  res.locals.latestListLong = latestOn && !isNaN(latestOn) ? VAX_LONG_DATE.format(latestOn) : ''
   delete req.session.vaxListMessage
   // dec26 "Cattle to vaccinate": what the last submitted report left, or
   // every eligible animal before any report.
   const reports = req.session.data['vax-reports'] || []
-  res.locals.cattleToVaccinate = reports.length ? reports[reports.length - 1].toReport
-    : vaxBase(req) === VAX_V17 ? buildVaxListRows(vaxCphOf(req.session.data), 'v1-3').length
+  res.locals.cattleToVaccinate = vaxBase(req) === VAX_V17
+    ? vaxV17EligibleToVaccinate(reports.length ? req.session.data : { 'vax-cph': req.session.data['vax-cph'] })
+    : reports.length ? reports[reports.length - 1].toReport
       : vaxEligibleToReport({ 'vax-cph': req.session.data['vax-cph'] })
   // The journey's farm, for the v1-7 task list's heading and CPH details.
   const cph = vaxCphOf(req.session.data)
@@ -12898,7 +12913,10 @@ router.get('/vax/vaxreport_v1', function (req, res) {
       .sort(function (a, b) { return b.count - a.count })
   }
   // The reasons take room on page 1, so fewer cattle there (still fives).
-  if (notVaccinated.reasons.length) {
+  // Off while the breakdown is commented out on the report: set to true
+  // to bring it back.
+  const showNotVaccinated = false
+  if (showNotVaccinated && notVaccinated.reasons.length) {
     const first = notVaccinated.reasons.length <= 3 ? 10 : 5
     sheets.length = 0
     for (let i = 0; i < rows.length || i === 0; i += (i === 0 ? first : VAX_REPORT_PAGE_SIZE)) {
@@ -13398,22 +13416,20 @@ router.post(VAX_SELECT_BASE + '/:reason', function (req, res) {
 // data['vax-vaccinated-cattle'], a list of ear tags.
 
 // Why each animal in this report was not vaccinated: { ear tag: comment }.
-// v1-7: cattle on the list still to report – not vaccinated and given no
-// reason in this report or an earlier one. "Animal was not presented"
-// doesn't count as a reason, and nor does being too young on the list
-// unless "Too young" was given; vaccinated in the last 12 months on the
-// record does count. None left: the report is complete.
-function vaxV17ToReport (data) {
+// v1-7: cattle on the list still eligible to vaccinate – not "Not
+// eligible" on the list, not vaccinated, and given no reason (other than
+// "Animal was not presented") in this report or an earlier one.
+function vaxV17EligibleToVaccinate (data) {
   const vaccinated = data['vax-vaccinated-cattle'] || []
-  const reasons = vaxCurrentReasons(data)
+  const reasons = data['vax-report-submitted'] === 'yes' || data['vax-report-in-progress'] ? vaxCurrentReasons(data) : {}
   const previous = vaxPreviouslyReported(data)
   const notPresented = 'Animal was not presented'
   return buildVaxListRows(vaxCphOf(data), 'v1-3').filter(function (row) {
     const id = row.officialId
+    if (/^Not eligible/.test(row.note || '')) return false
     if (vaccinated.includes(id)) return false
     if (reasons[id] && reasons[id] !== notPresented) return false
     if (previous[id] && previous[id] !== notPresented) return false
-    if (/^Not eligible: vaccinated/.test(row.note || '')) return false
     return true
   }).length
 }
@@ -13872,7 +13888,8 @@ router.post(['/vax/v1-6/12-submitted', '/vax/dec26/12-submitted', '/vax/v1-7/17-
   // dec26 / v1-7: the task list adds a new task only while eligible cattle
   // are still to report.
   if (vaxDec26Like(vaxBase(req))) {
-    data['vax-report-to-report'] = vaxBase(req) === VAX_V17 ? vaxV17ToReport(data) : vaxEligibleToReport(data)
+    // v1-7: the "Remaining cattle to vaccinate" count on check answers.
+    data['vax-report-to-report'] = vaxBase(req) === VAX_V17 ? vaxV17Summary(data).remaining : vaxEligibleToReport(data)
     data['vax-report-complete'] = data['vax-report-to-report'] ? 'no' : 'yes'
   }
   // Keep this report's own answers, so the next report can start afresh
@@ -13892,6 +13909,8 @@ router.post(['/vax/v1-6/12-submitted', '/vax/dec26/12-submitted', '/vax/v1-7/17-
     vaccinated: data['vax-report-vaccinated'],
     complete: data['vax-report-complete'],
     toReport: data['vax-report-to-report'],
+    // v1-7: whether any cattle are still eligible to vaccinate after it.
+    eligibleLeft: vaxBase(req) === VAX_V17 ? vaxV17EligibleToVaccinate(data) : undefined,
     data: snapshot
   })
   // dec26 / v1-7: the report belongs to the latest vaccination list. The
@@ -13912,6 +13931,65 @@ router.post(['/vax/v1-6/12-submitted', '/vax/dec26/12-submitted', '/vax/v1-7/17-
   delete data['vax-report-in-progress']
   res.redirect(req.path)
 })
+
+// v1-7 check answers, "Vaccination summary" (Figma 362:13592). Counts
+// the cattle on the list:
+//   total on the farm – every animal on the list
+//   to vaccinate      – not "Not eligible" on its record (too young, or
+//                       vaccinated in the last 12 months) and not done in
+//                       an earlier report (other than not presented)
+//   vaccinated        – reported vaccinated in this report
+//   could not be      – not vaccinated, with a reason from screen 7 (or
+//   vaccinated          15) other than not presented
+//   remaining         – not vaccinated and no reason: not presented
+// and the cattle not vaccinated split by the reason given (not presented
+// is the remaining row, so not repeated there).
+const VAX_V17_SUMMARY_REASONS = [
+  { value: 'slaughter', label: 'Intended for slaughter in the near future' },
+  { value: 'export', label: 'Intended for export' },
+  { value: 'germplasm', label: 'Intended for germplasm production' },
+  { value: 'not-present', label: 'Animal not at the location' },
+  { value: 'keeper-declined', label: 'Keeper declined vaccination' },
+  { value: 'clinical-condition', label: 'Clinical condition prevents vaccination' },
+  { value: 'deceased', label: 'Animal has died' },
+  { value: 'too-young', label: 'Animal under 21 days old' }
+]
+function vaxV17Summary (data) {
+  const rows = buildVaxListRows(vaxCphOf(data), 'v1-3')
+  const vaccinated = data['vax-vaccinated-cattle'] || []
+  const reasons = vaxCurrentReasons(data)
+  const previous = vaxPreviouslyReported(data)
+  const notPresented = 'Animal was not presented'
+  const valueOf = {}
+  VAX_NOT_VACCINATED_REASONS.forEach(function (r) { valueOf[r.comment] = r.value })
+  const toVaccinate = rows.filter(function (row) {
+    const id = row.officialId
+    if (/^Not eligible/.test(row.note || '')) return false
+    if (previous[id] && previous[id] !== notPresented) return false
+    return true
+  })
+  const counts = {}
+  let notVaccinated = 0
+  let couldNot = 0
+  toVaccinate.forEach(function (row) {
+    const id = row.officialId
+    if (vaccinated.includes(id)) return
+    notVaccinated++
+    const value = valueOf[reasons[id]] || 'not-presented'
+    if (value !== 'not-presented') couldNot++
+    counts[value] = (counts[value] || 0) + 1
+  })
+  return {
+    total: rows.length,
+    toVaccinate: toVaccinate.length,
+    vaccinated: vaccinated.length,
+    couldNot: couldNot,
+    remaining: notVaccinated - couldNot,
+    reasons: VAX_V17_SUMMARY_REASONS
+      .filter(function (r) { return counts[r.value] })
+      .map(function (r) { return { label: r.label, count: counts[r.value] } })
+  }
+}
 
 function vaxRenderCheck (req, res, readOnly, dataOverride) {
   const data = dataOverride || req.session.data
@@ -13965,9 +14043,6 @@ function vaxRenderCheck (req, res, readOnly, dataOverride) {
         value = previous[id] || row.note
         // dec26: worded as on the printed v3 list.
         if (vaxDec26Like(base)) value = vaxPaperNote(row, value, new Date(), base === VAX_V17 ? VAX_V17_NOTE_OPTS : undefined)
-        // v1-7: a calf too young on the list but not given "Too young"
-        // this report – it is still to report, as not presented.
-        if (base === VAX_V17 && !previous[id] && row.note === 'Not eligible: too young') value += ', not presented'
         value = value || '—'
         fromRecord = true
       } else if (vaccinated.includes(id)) {
@@ -14029,12 +14104,13 @@ function vaxRenderCheck (req, res, readOnly, dataOverride) {
       })
     : []
   res.render(readOnly ? 'vax/v1-6/13-submitted-report' : base.slice(1) + (base === '/vax/v1-7' ? '/14-check-answers' : '/10-check-answers'), {
+    summary: base === VAX_V17 ? vaxV17Summary(data) : null,
     animalNotes: animalNotes,
     unexpectedCattle: unexpectedCattle,
     unidentifiedCount: v17 && data['vax-unidentified'] === 'yes' ? data['vax-unidentified-count'] : '',
     farm: herdData[vaxCphOf(data)].farm,
     vaccinationDate: vaxFormatDate(data['vaccination-date-day'], data['vaccination-date-month'], data['vaccination-date-year']),
-    jobComplete: (base === VAX_V17 ? !vaxV17ToReport(data) : vaxDec26Like(base) ? !vaxEligibleToReport(data) : vaxReportComplete(data)) ? 'Yes' : 'No',
+    jobComplete: (vaxDec26Like(base) ? !vaxEligibleToReport(data) : vaxReportComplete(data)) ? 'Yes' : 'No',
     batches: batches.map(function (b, i) {
       return {
         number: i + 1,
@@ -14107,14 +14183,14 @@ const VAX_EDIT_REASON_LABELS = {
 // design's order and wording.
 const VAX_V17_EDIT_REASONS = [
   { value: 'not-presented', label: 'Animal was not presented' },
-  { value: 'slaughter', label: 'For slaughter in the near future' },
+  { value: 'slaughter', label: 'Intended for slaughter in the near future' },
   { value: 'export', label: 'Intended for export' },
   { value: 'germplasm', label: 'Intended for germplasm production' },
-  { value: 'not-present', label: 'Not at location' },
+  { value: 'not-present', label: 'Animal not at the location' },
   { value: 'keeper-declined', label: 'Keeper declined vaccination' },
   { value: 'clinical-condition', label: 'Clinical condition prevents vaccination' },
-  { value: 'deceased', label: 'Animal is dead' },
-  { value: 'too-young', label: 'Too young to vaccinate' }
+  { value: 'deceased', label: 'Animal has died' },
+  { value: 'too-young', label: 'Animal under 21 days old' }
 ]
 
 function vaxFindAnimal (id, data) {
@@ -14312,7 +14388,7 @@ router.get(VAX_V17 + '/6-vaccine-batch', function (req, res, next) {
 // given a reason starts ticked there, to check or change. No: none ticked.
 router.get(VAX_V17 + '/9-all-cattle-vaccinated', function (req, res, next) {
   const data = req.session.data
-  const reasons = vaxChosenReasons(data)
+  const reasons = vaxV17SelectReasons(data)
   res.locals.backHref = reasons.length
     ? VAX_V17_SELECT + '/' + reasons[reasons.length - 1].value
     : VAX_V17 + '/7-why-not-vaccinated'
@@ -14359,13 +14435,29 @@ function vaxV17ReasonScreen (data, reasons, index) {
     tallyWholeHerd: true,
     pageSizes: VAX_V17_PAGE_SIZES,
     paperNotes: VAX_V17_NOTE_OPTS,
-    backHref: index > 0
-      ? VAX_V17_SELECT + '/' + reasons[index - 1].value
-      : VAX_V17 + '/7-why-not-vaccinated'
+    backHref: data.vaxReasonsFromCheck
+      ? VAX_V17 + '/14-check-answers'
+      : index > 0
+        ? VAX_V17_SELECT + '/' + reasons[index - 1].value
+        : VAX_V17 + '/7-why-not-vaccinated'
   })
 }
+// The reasons with a select cattle screen (8). "Not presented" is given on
+// the change animal screen (15) only, so it has none.
+function vaxV17SelectReasons (data) {
+  return vaxChosenReasons(data).filter(function (r) { return r.value !== 'not-presented' })
+}
+// Opened from check answers (screen 7 or a reason's Change): saving goes
+// back there, by way of any reason just added that has no cattle yet.
+function vaxV17ReasonsNext (data, after) {
+  const saved = data['vax-selected-cattle'] || {}
+  const next = vaxV17SelectReasons(data).find(function (r, i) {
+    return i > after && !(saved[r.value] || []).length
+  })
+  return next ? VAX_V17_SELECT + '/' + next.value : VAX_V17 + '/14-check-answers'
+}
 function vaxV17ReasonIndex (req) {
-  const reasons = vaxChosenReasons(req.session.data)
+  const reasons = vaxV17SelectReasons(req.session.data)
   return { reasons: reasons, index: reasons.findIndex(function (r) { return r.value === req.params.reason }) }
 }
 
@@ -14379,11 +14471,13 @@ router.post(VAX_V17_SELECT, function (req, res) {
     data['not-vaccinated-reason'] = ['none']
     data['cannot-be-vaccinated'] = 'no'
     delete data['vax-selected-cattle']
+    if (data.vaxReasonsFromCheck) return res.redirect(VAX_V17 + '/14-check-answers')
     return res.redirect(VAX_V17 + '/9-all-cattle-vaccinated')
   }
-  const reasons = vaxChosenReasons(data)
+  const reasons = vaxV17SelectReasons(data)
   if (!reasons.length) return res.redirect(VAX_V17 + '/7-why-not-vaccinated')
   data['cannot-be-vaccinated'] = 'yes'
+  if (data.vaxReasonsFromCheck) return res.redirect(vaxV17ReasonsNext(data, -1))
   // Reasons after an earlier "all vaccinated": nothing ticked as vaccinated yet.
   if (data['vax-vaccinated-by-yes']) {
     data['vax-vaccinated-cattle'] = []
@@ -14392,6 +14486,7 @@ router.post(VAX_V17_SELECT, function (req, res) {
   res.redirect(VAX_V17_SELECT + '/' + reasons[0].value)
 })
 router.get(VAX_V17_SELECT + '/:reason', function (req, res) {
+  if ((req.query || {}).from === 'check') req.session.data.vaxReasonsFromCheck = true
   const r = vaxV17ReasonIndex(req)
   if (r.index === -1) return res.redirect(VAX_V17 + '/7-why-not-vaccinated')
   vaxRenderSelect(req, res, vaxV17ReasonScreen(req.session.data, r.reasons, r.index))
@@ -14404,6 +14499,7 @@ router.post(VAX_V17_SELECT + '/:reason', function (req, res) {
   data['vax-selected-cattle'] = Object.assign({}, data['vax-selected-cattle'], { [r.reasons[r.index].value]: result.list })
   if (result.redirect === 'autosave') return res.sendStatus(204)
   if (result.redirect) return res.redirect(result.redirect)
+  if (data.vaxReasonsFromCheck) return res.redirect(vaxV17ReasonsNext(data, r.index))
   // Continue: the next reason, then were the others vaccinated (9) –
   // unless the reasons now cover every animal, when none were vaccinated.
   if (r.index < r.reasons.length - 1) return res.redirect(VAX_V17_SELECT + '/' + r.reasons[r.index + 1].value)
@@ -14541,7 +14637,7 @@ router.get(VAX_V17 + '/11-add-note', function (req, res) {
     // For the autocomplete: every animal on the list.
     noteIndex: rows.map(function (row) {
       const a = byId[row.officialId]
-      return { id: a.id, tag: a.tag, last4: row.earTagParts.last4, prefix: a.tag.slice(0, -4), dob: a.dob, sex: a.sex.toLowerCase(), breed: a.breed, lastVaccinated: a.lastVaccinated }
+      return { id: a.id, tag: a.tag, last4: row.earTagParts.last4, prefix: a.tag.slice(0, -4), dob: a.dob, sex: a.sex, breed: a.breed, lastVaccinated: a.lastVaccinated }
     })
   })
 })
@@ -14579,7 +14675,7 @@ router.post(VAX_V17 + '/11-add-note', function (req, res) {
       else if (vaxV17NoteMatches(data, note.search).length > 1) errors = { search: 'More than one animal ends in ' + digits.slice(-4) + ' – choose one from the list' }
       else errors = { search: 'No animal on the list has an ear tag ending in ' + digits.slice(-4) }
     } else if (!note.text) {
-      errors = { text: 'You must enter a note' }
+      errors = { text: 'You must enter a comment' }
     }
     if (errors) { note.errors = errors; ok = false }
   })
@@ -14620,14 +14716,14 @@ router.post(VAX_V17 + '/12-unexpected-cattle', function (req, res) {
 // Any well-formed UK tag is "found", with made-up details that are the
 // same every time for that tag.
 const VAX_V17_UNEXPECTED_REASONS = [
-  { value: 'slaughter', text: 'For slaughter in the near future' },
+  { value: 'slaughter', text: 'Intended for slaughter in the near future' },
   { value: 'export', text: 'Intended for export' },
   { value: 'germplasm', text: 'Intended for germplasm production' },
   { value: 'keeper-declined', text: 'Keeper declined vaccination' },
   { value: 'clinical-condition', text: 'Clinical condition prevents vaccination' },
-  { value: 'deceased', text: 'Animal is deceased' },
-  { value: 'vaccinated-recently', text: 'Vaccinated recently' },
-  { value: 'too-young', text: 'Too young to vaccinate' }
+  { value: 'deceased', text: 'Animal has died' },
+  { value: 'vaccinated-recently', text: 'Vaccinated in the last 12 months' },
+  { value: 'too-young', text: 'Animal under 21 days old' }
 ]
 // "UK" and 10 to 12 digits (12 on a real tag; the design's example has
 // 10), spaces ignored and "UK" added if left off.
@@ -14743,7 +14839,7 @@ router.post(VAX_V17 + '/13-enter-unexpected-cattle', function (req, res) {
   }
   let ok = true
   if (data['vax-unidentified'] && !/^[1-9]\d*$/.test(data['vax-unidentified-count'])) {
-    data['vax-unidentified-error'] = 'You must enter a number'
+    data['vax-unidentified-error'] = 'Enter how many cattle could not be identified'
     ok = false
   }
   // With unidentified cattle, an animal left completely empty is ignored.
@@ -14767,7 +14863,17 @@ router.post(VAX_V17 + '/13-enter-unexpected-cattle', function (req, res) {
 
 // 14 – check your answers. The batch page posts here when opened from
 // Change (the kit has saved it).
-router.get(VAX_V17 + '/14-check-answers', function (req, res) { vaxRenderCheck(req, res, false) })
+router.get(VAX_V17 + '/14-check-answers', function (req, res) {
+  delete req.session.data.vaxReasonsFromCheck
+  vaxRenderCheck(req, res, false)
+})
+// 7 – Change on check answers opens it with ?from=check: Back and saving
+// return there (by way of any new reason's cattle).
+router.get(VAX_V17 + '/7-why-not-vaccinated', function (req, res, next) {
+  if ((req.query || {}).from === 'check') req.session.data.vaxReasonsFromCheck = true
+  res.locals.backHref = req.session.data.vaxReasonsFromCheck ? VAX_V17 + '/14-check-answers' : VAX_V17 + '/6-vaccine-batch'
+  next()
+})
 router.post(VAX_V17 + '/14-check-answers', function (req, res) {
   res.redirect(VAX_V17 + '/14-check-answers')
 })

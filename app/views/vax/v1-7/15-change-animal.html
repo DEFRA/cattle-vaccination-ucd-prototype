@@ -30,8 +30,6 @@
 {% block content %}
 <style>
   .govuk-error-message[hidden], .govuk-error-summary[hidden] { display: none; }
-  /* The follow-up questions read as plain labels in the design. */
-  .app-legend-regular { font-weight: 400; }
 </style>
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
@@ -72,7 +70,7 @@
             <div class="govuk-radios__conditional govuk-radios__conditional--hidden" id="conditional-yes">
               <div class="govuk-form-group" id="edit-batch-group">
                 <fieldset class="govuk-fieldset">
-                  <legend class="govuk-fieldset__legend govuk-fieldset__legend--s app-legend-regular">Which vaccination batch did you use?</legend>
+                  <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">Which vaccination batch did you use?</legend>
                   <p id="edit-batch-error" class="govuk-error-message" hidden>
                     <span class="govuk-visually-hidden">Error:</span> Select which vaccination batch you used
                   </p>
@@ -96,7 +94,7 @@
             <div class="govuk-radios__conditional govuk-radios__conditional--hidden" id="conditional-no">
               <div class="govuk-form-group" id="edit-reason-group">
                 <fieldset class="govuk-fieldset">
-                  <legend class="govuk-fieldset__legend govuk-fieldset__legend--s app-legend-regular">Why wasn’t the animal vaccinated?</legend>
+                  <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">Why wasn’t the animal vaccinated?</legend>
                   <p id="edit-reason-error" class="govuk-error-message" hidden>
                     <span class="govuk-visually-hidden">Error:</span> Select why the animal wasn’t vaccinated
                   </p>
