@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>v1-8 UX notes</title>
+  {# Not linked from anywhere: open /vax/v1-8/ux-notes directly. Plain HTML,
+     no GOV.UK layout, styled as v1-7's UX notes. Screen by screen notes on
+     the v1-8 journey, then decisions made and unknowns still to settle. #}
+  <style>
+    :root {
+      --bg: #121417;
+      --panel: #1b1e23;
+      --panel-2: #22262c;
+      --line: #33383f;
+      --text: #e6e8eb;
+      --muted: #a3a9b1;
+      --accent: #7cc4ff;
+      --green: #6fd3a0;
+      --amber: #f2c46d;
+      --pink: #f29bc0;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    }
+    a { color: var(--accent); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; background: var(--panel-2); padding: 1px 5px; border-radius: 4px; color: #d7dde4; }
+    .layout { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+    nav {
+      position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+      padding: 24px 18px; border-right: 1px solid var(--line); background: #0f1114;
+    }
+    nav h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 10px; }
+    nav ol { list-style: none; margin: 0 0 20px; padding: 0; }
+    nav li { margin: 0 0 6px; }
+    nav a { text-decoration: none; color: var(--text); font-size: 14px; }
+    nav a:hover, nav a:focus { color: var(--accent); }
+    nav .num { display: inline-block; min-width: 2.2em; color: var(--muted); }
+    main { padding: 32px 40px 80px; max-width: 980px; }
+    h1 { font-size: 30px; margin: 0 0 6px; }
+    .lede { color: var(--muted); margin: 0 0 28px; }
+    .screen { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 22px 26px; margin: 0 0 28px; scroll-margin-top: 20px; }
+    .screen > h2 { font-size: 22px; margin: 0 0 4px; }
+    .path { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+    .screen h3 { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); margin: 22px 0 8px; }
+    .screen ul { margin: 0 0 8px; padding-left: 20px; }
+    .screen li { margin: 0 0 5px; }
+    .screen p { margin: 0 0 8px; }
+    .todo { color: var(--amber); font-style: italic; }
+    .proto { border-left: 3px solid var(--pink); background: rgba(242,155,192,.08); padding: 8px 12px; margin: 10px 0; border-radius: 0 6px 6px 0; font-size: 14.5px; }
+    .proto strong { color: var(--pink); }
+    .msg { color: var(--green); }
+    .unknown { border-left: 3px solid var(--amber); background: rgba(242,196,109,.08); padding: 10px 14px; margin: 12px 0; border-radius: 0 6px 6px 0; }
+    .unknown > h3 { margin-top: 0; color: var(--amber); text-transform: none; letter-spacing: 0; font-size: 17px; }
+    .who { color: var(--muted); font-size: 14px; }
+    .decided { border-left: 3px solid var(--green); background: rgba(111,211,160,.08); padding: 10px 14px; margin: 12px 0; border-radius: 0 6px 6px 0; }
+    .decided > h3 { margin-top: 0; color: var(--green); text-transform: none; letter-spacing: 0; font-size: 17px; }
+    table { width: 100%; border-collapse: collapse; margin: 4px 0 10px; font-size: 14.5px; }
+    th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 600; }
+    @media (max-width: 800px) {
+      .layout { grid-template-columns: 1fr; }
+      nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      main { padding: 24px 16px 60px; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+
+<nav aria-label="Sections">
+  <h2>Journey</h2>
+  <ol>
+    <li><a href="#s1"><span class="num">1</span>Vaccinate cattle</a></li>
+    <li><a href="#s2"><span class="num">2</span>Log in</a></li>
+    <li><a href="#s3"><span class="num">3</span>Task list</a></li>
+    <li><a href="#s4"><span class="num">4</span>Vaccination task</a></li>
+    <li><a href="#s4r"><span class="num">—</span>Replace list</a></li>
+    <li><a href="#s4a"><span class="num">4a</span>Cattle on the farm</a></li>
+    <li><a href="#s4b"><span class="num">4b</span>List created</a></li>
+    <li><a href="#s4c"><span class="num">4c</span>Close task</a></li>
+    <li><a href="#s5"><span class="num">5</span>Vaccination date</a></li>
+    <li><a href="#s6"><span class="num">6</span>Vaccine details</a></li>
+    <li><a href="#s7"><span class="num">7</span>Mark as vaccinated?</a></li>
+    <li><a href="#s8"><span class="num">8</span>Select vaccinated cattle</a></li>
+    <li><a href="#s8a"><span class="num">8a</span>Add a note?</a></li>
+    <li><a href="#s8b"><span class="num">8b</span>Add a note</a></li>
+    <li><a href="#s9"><span class="num">9</span>Reasons</a></li>
+    <li><a href="#s10"><span class="num">10</span>Cattle not on list?</a></li>
+    <li><a href="#s10a"><span class="num">10a</span>Add an animal</a></li>
+    <li><a href="#s11"><span class="num">11</span>Check your answers</a></li>
+    <li><a href="#s11a"><span class="num">11a</span>Animal status</a></li>
+    <li><a href="#s12"><span class="num">12</span>Part report</a></li>
+    <li><a href="#s12a"><span class="num">12a</span>Report complete</a></li>
+  </ol>
+  <h2>Documents</h2>
+  <ol>
+    <li><a href="#list"><span class="num">—</span>Vaccination list (V5)</a></li>
+    <li><a href="#report"><span class="num">—</span>Vaccinated cattle report</a></li>
+  </ol>
+  <h2>Across screens</h2>
+  <ol>
+    <li><a href="#header"><span class="num">—</span>Header and banner</a></li>
+    <li><a href="#farm"><span class="num">—</span>Test farm and data</a></li>
+  </ol>
+  <h2>Open</h2>
+  <ol>
+    <li><a href="#decisions"><span class="num">D</span>Decisions</a></li>
+    <li><a href="#unknowns"><span class="num">U</span>Unknowns</a></li>
+  </ol>
+</nav>
+
+<main>
+  <h1>v1-8 – UX notes</h1>
+  <p class="lede">Screen by screen: purpose, elements, where data comes from, interaction rules, validation, data saved and accessibility. Pink boxes are prototype shortcuts or made-up data, not design decisions. Amber text is for you to fill in. Decisions and unknowns are at the end.</p>
+
+  <section class="screen" id="s1">
+    <h2>1 – Vaccinate cattle for bovine TB</h2>
+    <p class="path"><code>/vax/v1-8/vaccinate-cattle</code> · “Start prototype” on the prototype home page</p>
+    <h3>Purpose</h3><p>Tells the vaccinator what the service is for and who it is for, before they log in.</p>
+    <h3>Elements</h3>
+    <ul><li>Heading “Vaccinate cattle for bovine TB”; “Use this service to prepare for cattle vaccination visits and report completed vaccinations.”</li><li>“Who can use this service” – qualified bovine tuberculosis vaccinators (BTV).</li><li>“What you can use this service for” – view assigned work, prepare a list of cattle before a visit, report completed vaccinations.</li><li>“Continue to log in” button; “Contact us for help”.</li></ul>
+    <h3>Where data comes from</h3><p class="todo">To fill in.</p>
+    <h3>Interaction rules</h3>
+    <ul><li>No Back link – first screen.</li><li>“Continue to log in” goes to Log in (2).</li><li>No “My tasks” in the header; the service name links back here.</li></ul>
+    
+    <h3>Validation</h3><p>None.</p>
+    <h3>Data saved</h3><p>Nothing.</p>
+    <h3>Accessibility</h3><p class="todo">To be worked out.</p>
+  </section>
+
+  <section class="screen" id="s2">
+    <h2>2 – Log in</h2>
+    <p class="path"><code>/vax/v1-8/log-in</code></p>
+    <h3>Purpose</h3><p>Signs the vaccinator in. In the prototype it only captures their name.</p>
+    <h3>Elements</h3>
+    <ul><li>Fields: Your name, Email address, Password.</li><li>“Log in” button.</li></ul>
+    <h3>Where data comes from</h3><p class="todo">To fill in.</p>
+    <h3>Interaction rules</h3>
+    <ul><li>“Log in” goes to the task list (3).</li><li>The name is used for the task list heading (“[name]’s task list”).</li></ul>
+    <div class="proto"><strong>Prototype:</strong> email and password are filled in with example values (“email@example.com”, “password”) and not checked.</div>
+    <h3>Validation</h3><p>None – fields can be left empty.</p>
+    <h3>Data saved</h3><ul><li><code>vaccinator-name</code></li></ul>
+    <h3>Accessibility</h3><p class="todo">To be worked out.</p>
+  </section>
+
+  <section class="screen" id="s3">
+    <h2>3 – Task list</h2>
+    <p class="path"><code>/vax/v1-8/task-list</code> · Also “My tasks” in the header</p>
+    <h3>Purpose</h3><p>The vaccination tasks assigned to the vaccinator.</p>
+    <h3>Elements</h3>
+    <ul><li>Heading “[name]’s task list”.</li><li>One summary card per task: farm name and “TB task number [number]”; Task type, CPH number, Post code, Task created, Booking date, Status.</li><li>Card action: “Start work”, “Continue work” or “View work”.</li></ul>
+    <h3>Where data comes from</h3><p class="todo">To fill in.</p>
+    <h3>Interaction rules</h3>
+    <ul><li>Pinecone Grove Farm: “Start work” / To do until a vaccination list is made, then “Continue work” / In progress.</li><li>Every action goes to the vaccination task (4).</li></ul>
+    <div class="proto"><strong>Prototype:</strong> two hard-coded tasks; only Pinecone Grove Farm (VACTB-104523) changes. Hill farm also opens Pinecone Grove. Dates and post codes are examples. A submitted report doesn’t yet make the task Complete (U5).</div>
+    <h3>Validation</h3><p>None.</p>
+    <h3>Data saved</h3><p>Nothing – reads the state of the task.</p>
+    <h3>Accessibility</h3><p class="todo">To be worked out.</p>
+  </section>
+
+  <section class="screen" id="s4">
+    <h2>4 – Vaccination task (CPH dashboard)</h2>
+    <p class="path"><code>/vax/v1-8/vaccination-task</code> · Figma 954:17859 (no list), 954:17887 (a list), 674:5092 (after a part report), 658:14669 (new list after a report), 1025:19016 (task closed)</p>
+    <h3>Purpose</h3><p>The task’s hub: farm details, preparing the vaccination list, and starting the report.</p>
+    <h3>Elements</h3>
+    <ul><li>Caption: farm name. Heading “TB vaccination task number [number]”.</li><li>County Parish Holding (CPH) information: CPH number, keeper name, contact number, email address, address.</li><li>Prepare for the farm visit: numbered steps and “Create vaccination list” (“Create new vaccination list” once a list exists).</li><li>With a list: a summary card “Vaccination list created on [date]” with Change and Remove; rows “Download list of cattle” (the list, opens in new tab, with “Filters applied to the list: …”) and “Report status” (“Start vaccination report” with a light blue “To do” tag, or a green “In progress” tag once the report has started).</li><li>“Important – No new vaccination list created” banner when nothing has changed.</li><li>After a report: a card per list reported on, newest first – “Vaccination list created on [date]”, row “Vaccination report” with “Vaccinated cattle report [CPH] [vaccination date] (opens in new tab)”; on the latest, while cattle are still eligible, the hint “Some cattle are still eligible to vaccinate. Create a new vaccination list to see how many.”</li><li>After a report, until the task is closed: “Close task” – “You can close this task if there is no need to return to the farm to vaccinate the remaining cattle.”, “If another visit to the farm is needed after this task is closed, an APHA administrator can create a TB vaccination task.”, secondary button “Close task”.</li></ul>
+    <h3>Where data comes from</h3><p class="todo">To fill in.</p>
+    <h3>Interaction rules</h3>
+    <ul><li>Only one list at a time (D1).</li><li>“Create vaccination list” goes to Cattle on the farm (4a).</li><li>“Create new vaccination list”: if nothing on the herd has changed since the list was made, the first click shows the banner (“Nothing has changed since [date], so you do not need a new list. If you need to filter the list, use the ‘Change’ option.”) and focus moves to it. A second click opens Replace your vaccination list.</li><li>Change goes straight to Cattle on the farm (4a), with the list’s choices filled in, without asking first (D4); Continue there replaces the list.</li><li>Report status is “In progress” (green) once any report answer has been given, from the vaccination date on (D5); otherwise “To do”.</li><li>Remove deletes the list (back to no list).</li><li>“Start vaccination report” goes to Vaccination date (5). Without a current list, the report’s screens (5 to 11a) can’t be opened, even by URL: they go back to the vaccination task.</li><li>States: no list → list (card with report status) → after a part report (no current list, the reported card, Close task) → new list (its card above the reported cards, Close task) → closed (an h2 “Vaccination report” above the reported cards – their titles then h3 – and no Prepare section or Close task).</li><li>The task closes itself when a report leaves no cattle on the farm eligible to vaccinate. “Close task” closes it straight away (then the task list), unless there is a current list with no report on it – then Close task (4c) asks first (D9). Closed: the task list shows it Complete, with “View work”.</li><li>The report link opens the vaccinated cattle report for that report.</li></ul>
+    
+    <h3>Validation</h3><p>None.</p>
+    <h3>Data saved</h3><ul><li>The list – <code>v18-vax-list</code>: date, filters shown, the choices (criteria), and a snapshot of the herd to tell whether anything has changed.</li><li>Reports made – <code>v18-reports</code>; task closed date – <code>v18-task-closed</code>.</li></ul>
+    <h3>Accessibility</h3><p class="todo">To be worked out.</p>
+  </section>
+
+  <section class="screen" id="s4r">
+    <h2>Replace your vaccination list</h2>
+    <p class="path"><code>/vax/v1-8/replace-vaccination-list</code> · Figma 993:11187</p>
+    <h3>Purpose</h3><p>Confirms the vaccinator wants to replace the list they already have.</p>
+    <h3>Elements</h3>
+    <ul><li>Heading “Replace your vaccination list”; Yes / No radios.</li><li>“Continue”, “Save and continue later”.</li></ul>
+    <h3>Where data comes from</h3><p class="todo">To fill in.</p>
+    <h3>Interaction rules</h3>
+    <ul><li>Only reached from “Create new vaccination list” when a list exists (and, if nothing has changed, on the second click).</li><li>Yes goes to Cattle on the farm (4a). The old list is deleted once the new one is created (Continue on 4a); cancelling there keeps the old list (D1).</li><li>No goes back to the vaccination task.</li><li>Save and continue later goes to the task list.</li></ul>
+    
+    <h3>Validation</h3><ul><li>Nothing chosen: <span class="msg">Select 'Yes' if you want to replace the existing vaccination list</span></li></ul>
+    <h3>Data saved</h3><ul><li><code>v18-replace-list</code></li></ul>
+    <h3>Accessibility</h3><p class="todo">To be worked out.</p>
+  </section>
+
+  <section class="screen" id="s4a">
+    <h2>4a – Cattle on the farm</h2>
+    <p class="path"><code>/vax/v1-8/cattle-on-the-farm</code> · Figma 942:23612</p>
+    <h3>Purpose</h3><p>Chooses which cattle go on the vaccination list.</p>
+    <h3>Elements</h3>
+    <ul><li>Caption “Create vaccination list [farm]”, heading “Cattle on the farm”.</li><li>Totals: total cattle on the farm, total eligible cattle to vaccinate, herd type.</li><li>“Which cattle do you want in the list?” checkboxes: Eligible cattle only, Female cattle only, Cattle older than (reveals age in years), Cattle younger than (reveals age in months); “Or”; All cattle on the farm.</li><li>“Which cattle are eligible?” – more than 21 days old and never vaccinated, or last vaccinated more than 12 months ago.</li><li>“Continue”, “Cancel”.</li></ul>
+    <h3>Where data comes from</h3><p class="todo">To fill in.</p>
+    <h3>Interaction rules</h3>
+    <ul><li>“All cattle on the farm” is exclusive.</li><li>Every choice ticked applies together (for example female and younger than 24 months).</li><li>Continue makes the list (dated today), replacing any list already there, and goes to Vaccination list created (4b).</li><li>The printed list and the report use only the cattle on the list, in the same order and numbers.</li><li>If no cattle match the choices, no list is made and the error shows on the choices.</li></ul>
+    
+    <h3>Validation</h3><ul><li>Nothing ticked: <span class="msg">Select which cattle you want to include in the list</span></li><li>Older than ticked, no age: <span class="msg">You must enter the age in years</span></li><li>Younger than ticked, no age: <span class="msg">You must enter the age in months</span></li><li>No cattle match the choices: <span class="msg">There are no cattle to vaccinate that meet the filter criteria</span></li></ul>
+    <h3>Data saved</h3><ul><li><code>v18-list-cattle</code>, <code>v18-list-older-years</code>, <code>v18-list-younger-months</code>, then <code>v18-vax-list</code>.</li></ul>
+    <h3>Accessibility</h3><p class="todo">To be worked out.</p>
+  </section>
+
+  <section class="screen" id="s4b">
+    <h2>4b – Vaccination list created</h2>
+    <p class="path"><code>/vax/v1-8/vaccination-list</code> · Figma 942:29828</p>
+    <h3>Purpose</h3><p>Confirms the list was made and links to it.</p>
+    <h3>Elements</h3>
+    <ul><li>Panel “Vaccination list created”.</li><li>“View and download your bovine TB vaccination list_[CPH]_[date] (opens in new tab).”</li><li>What happens next: download and print, take it to the farm, report after the visit.</li><li>“Return to the task list”.</li></ul>
+    <h3>Where data comes from</h3><p class="todo">To fill in.</p>
+    <h3>Interaction rules</h3>
+    <ul><li>No Back link.</li><li>Without a list, goes back to the vaccination task.</li></ul>
+    
+    <h3>Validation</h3><p>None.</p>
+    <h3>Data saved</h3><p>Nothing.</p>
+    <h3>Accessibility</h3><p class="todo">To be worked out.</p>
+  </section>
+
+  <section class="screen" id="s4c">
+    <h2>4c – Close task</h2>
+    <p class="path"><code>/vax/v1-8/close-task</code> · Figma 1026:19570</p>
+    <h3>Purpose</h3><p>Checks the vaccinator means to close the task while a vaccination list has not been reported on.</p>
+    <h3>Elements</h3>
+    <ul><li>Caption “TB vaccination task number [number]”, heading “Close task”.</li><li>“You have a vaccination list that you have not reported on. If you close this task, we will delete the list.”</li><li>“Do you want to close this task without submitting a report?” Yes / No radios.</li><li>“Continue”, “Cancel”.</li></ul>
+    <h3>Where data comes from</h3><p class="todo">To fill in.</p>
+    <h3>Interaction rules</h3>
+    <ul><li>Only shown when “Close task” is selected on the vaccination task (4) and there is a current list with no report submitted (D9).</li><li>Yes deletes the list and any report answers, closes the task, and goes to the task list (Complete).</li><li>No, Cancel and Back go to the vaccination task, with the list kept.</li><li>Without a current list, or once the task is closed, the URL goes back to the vaccination task.</li></ul>
+    
+    <h3>Validation</h3><ul><li>Nothing chosen: <span class="msg">Select ‘Yes’ if you want to close this task without submitting a report</span></li></ul>
+    <h3>Data saved</h3><ul><li><code>v18-close-task</code>; on Yes <code>v18-task-closed</code>.</li></ul>
+    <h3>Accessibility</h3><p class="todo">To be worked out.</p>
+  </section>
+
+  <section class="screen" id="s5">
+    <h2>5 – Vaccination date</h2>
+    <p class="path"><code>/vax/v1-8/vaccination-date</code></p>
+    <h3>Purpose</h3><p>The date of the visit being reported.</p>
+    <h3>Elements</h3>
+    <ul><li>Caption “Report TB vaccination for [farm]”, heading “What was the vaccination date?”; date input (Day, Month, Year).</li><li>“Continue and save”, “Save and continue later”.</li></ul>
+    <h3>Where data comes from</h3><p class="todo">To fill in.</p>
+    <h3>Interaction rules</h3>
+    <ul><li>Continue goes to Vaccine details (6); from check your answers (Change), back there – and Back goes there too.</li><li>Save and continue later goes to the vaccination task.</li><li>Accepts a 2-digit year and the month as a number or a name.</li></ul>
+    
+    <h3>Validation</h3><ul><li>Any part empty: <span class="msg">Enter the vaccination date</span></li><li>Not a real date: <span class="msg">You must enter a valid date, for example 12 4 2027</span></li><li>After today: <span class="msg">The vaccination date must be in the past</span></li></ul><p>Only the empty boxes are outlined; the summary link goes to the first empty box.</p>
+    <h3>Data saved</h3><ul><li><code>v18-vaccination-date-day</code>, <code>-month</code>, <code>-year</code></li></ul>
+    <h3>Accessibility</h3><p class="todo">To be worked out.</p>
+  </section>
+
+  <section class="screen" id="s6">
+    <h2>6 – Vaccine details</h2>
+    <p class="path"><code>/vax/v1-8/vaccine-details</code></p>
+    <h3>Purpose</h3><p>The vaccine and diluent used.</p>
+    <h3>Elements</h3>
+    <ul><li>Heading “Enter vaccine details”.</li><li>Vaccine batch number (“For example, 125007G”), vaccine expiry date (month, year – “For example, 4 2033”), diluent batch number, diluent expiry date.</li><li>“Continue and save”, “Save and continue later”.</li></ul>
+    <h3>Where data comes from</h3><p class="todo">To fill in.</p>
+    <h3>Interaction rules</h3>
+    <ul><li>One batch only.</li><li>Continue goes to Mark eligible cattle as vaccinated (7); from check your answers, back there.</li></ul>
+    
+    <h3>Validation</h3><ul><li>Batch number empty: <span class="msg">Enter the vaccine batch number</span></li><li>Expiry empty: <span class="msg">Enter the vaccine expiry date</span></li><li>Expiry not a real month and year: <span class="msg">Enter a valid vaccine expiry date, for example 4 2027</span></li><li>Expiry before this month: <span class="msg">The vaccine expiry date must be in the future</span></li><li>Diluent number empty: <span class="msg">Enter a diluent batch number</span></li><li>Diluent expiry empty: <span class="msg">Enter a diluent expiry date</span></li><li>Diluent expiry not real: <span class="msg">Enter a valid diluent expiry date, for example 4 2027</span></li><li>Diluent expiry before this month: <span class="msg">The diluent expiry date must be in the future</span></li></ul><p>Part of a date empty: only the empty boxes are outlined.</p>
+    <h3>Data saved</h3><ul><li><code>v18-vaccine-batches</code> (batch number, expiry month and year, diluent number, month and year).</li></ul>
+    <h3>Accessibility</h3><p class="todo">To be worked out.</p>
+  </section>
+
+  <section class="screen" id="s7">
+    <h2>7 – Mark eligible cattle as vaccinated</h2>
+    <p class="path"><code>/vax/v1-8/mark-as-vaccinated</code> · Figma 583:44635</p>
+    <h3>Purpose</h3><p>A quick way to tick every eligible animal before adjusting the list.</p>
+    <h3>Elements</h3>
+    <ul><li>Heading “Do you want to mark all eligible cattle on the list as vaccinated on [date]?”; hint “You can change which cattle are marked as vaccinated before submitting.”</li><li>Yes / No.</li></ul>
+    <h3>Where data comes from</h3><p class="todo">To fill in.</p>
+    <h3>Interaction rules</h3>
+    <ul><li>Yes ticks every eligible animal on the list (not too young, not vaccinated in the last 12 months).</li><li>No after an earlier Yes clears those ticks; No the first time ticks nothing.</li><li>Both go to Select vaccinated cattle (8).</li></ul>
+    
+    <h3>Validation</h3><ul><li>Nothing chosen: <span class="msg">Select ‘Yes’ if you want to mark all cattle as vaccinated</span></li></ul>
+    <h3>Data saved</h3><ul><li><code>v18-mark-all-vaccinated</code>, then <code>v18-vaccinated-cattle</code></li></ul>
+    <h3>Accessibility</h3><p class="todo">To be worked out.</p>
+  </section>
+
+  <section class="screen" id="s8">
+    <h2>8 – Select vaccinated cattle</h2>
+    <p class="path"><code>/vax/v1-8/select-vaccinated-cattle</code>?page=N · tab title “Page N of N – Select vaccinated cattle”</p>
+    <h3>Purpose</h3><p>Ticks the cattle that were vaccinated, one page of the printed list per screen.</p>
+    <h3>Elements</h3>
+    <ul><li>Heading “Select all vaccinated cattle”.</li><li>“Find an animal” (h2): label “Search the last 4 digits of the official ear tag”, hint “This takes you to the page the animal is on.” – an autocomplete.</li><li>Page heading with the cattle range; “Select all cattle on this page”; rows: No., tick box, ear tag (last 4 bold, shared last 4 barred), DOB, sex, breed, notes.</li><li>Pagination above and below; inset text “The animals you select are saved when you go to another page.” – only when the list has more than one page (D6).</li><li>“Continue and save”, “Save and continue later”.</li></ul>
+    <h3>Where data comes from</h3><p class="todo">To fill in.</p>
+    <h3>Interaction rules</h3>
+    <ul><li>Only the cattle on the list (its filters), 40 per page – the same pages, order and numbers as the printed list.</li><li>Search: 4 digits match the last 4 exactly; 5 or more match the start or end of the whole number; picking one opens its page, focused on its row.</li><li>Ticks save as they change and when moving page.</li><li>Continue goes to Add a note? (8a). From check your answers, back there (by way of the reasons if eligible cattle are now left and none were given).</li></ul>
+    
+    <h3>Validation</h3><p>None.</p>
+    <h3>Data saved</h3><ul><li><code>v18-vaccinated-cattle</code> – the ticked ear tags.</li></ul>
+    <h3>Accessibility</h3><p class="todo">To be worked out.</p>
+  </section>
+
+  <section class="screen" id="s8a">
+    <h2>8a – Do you want to add a note about an animal?</h2>
+    <p class="path"><code>/vax/v1-8/add-a-note</code></p>
+    <h3>Purpose</h3><p>Asks whether there is anything to record about an animal on the list.</p>
+    <h3>Elements</h3>
+    <ul><li>Yes / No.</li></ul>
+    <h3>Where data comes from</h3><p class="todo">To fill in.</p>
+    <h3>Interaction rules</h3>
+    <ul><li>Yes goes to Add a note about an animal (8b).</li><li>No goes to the reasons (9) if eligible cattle are still not ticked, otherwise to Cattle not on the vaccination list (10).</li><li>Back goes to Select vaccinated cattle.</li></ul>
+    
+    <h3>Validation</h3><ul><li>Nothing chosen: <span class="msg">Select 'Yes' if you want to add a note about an animal</span></li></ul>
+    <h3>Data saved</h3><ul><li><code>v18-add-note</code></li></ul>
+    <h3>Accessibility</h3><p class="todo">To be worked out.</p>
+  </section>
+
+  <section class="screen" id="s8b">
+    <h2>8b – Add a note about an animal</h2>
+    <p class="path"><code>/vax/v1-8/add-a-note-about-an-animal</code></p>
+    <h3>Purpose</h3><p>Notes about animals on the list.</p>
+    <h3>Elements</h3>
+    <ul><li>Per note: search for the animal (autocomplete) and the note text.</li><li>“Add another note” (MoJ add another), Remove.</li><li>“Continue and save”, “Save and continue later”.</li></ul>
+    <h3>Where data comes from</h3><p class="todo">To fill in.</p>
+    <h3>Interaction rules</h3>
+    <ul><li>Search works as on Select vaccinated cattle: 4 digits match the last 4 exactly, 5 or more match the whole number’s start or end; exact matches first; Enter picks when there is only one match.</li><li>Continue goes to the reasons (9) or Cattle not on the vaccination list (10), as on 8a.</li></ul>
+    
+    <h3>Validation</h3><ul><li>No animal picked, under 4 digits: <span class="msg">Search for an animal by entering the 4 last digits of the official ear tag</span></li><li>More than one match: <span class="msg">More than one animal ends in [digits] – choose one from the list</span></li><li>No match: <span class="msg">No animal on the list has an ear tag ending in [digits]</span></li><li>No note text: <span class="msg">Enter a note</span></li></ul>
+    <h3>Data saved</h3><ul><li><code>v18-notes</code> – ear tag and text for each note.</li></ul>
+    <h3>Accessibility</h3><p class="todo">To be worked out.</p>
+  </section>
+
+  <section class="screen" id="s9">
+    <h2>9 – Reasons for not vaccinating cattle</h2>
+    <p class="path"><code>/vax/v1-8/reasons-for-not-vaccinating</code> · Figma 551:17565</p>
+    <h3>Purpose</h3><p>Why some eligible cattle were not vaccinated – for the visit as a whole, not per animal (D3).</p>
+    <h3>Elements</h3>
+    <ul><li>Checkboxes, “Select all that apply”: Intended for slaughter in the near future, Intended for export, Intended for germplasm production, Animal was not at the location, Keeper declined vaccination, Clinical condition prevents vaccination, Animal has died, Animal was not presented, Animal with no official ear tag; Other (reveals “Other reasons for not vaccinating”, hint “For example, only pedigree breeds were vaccinated”).</li><li>“Or”, then “I do not want to provide any reasons” (exclusive).</li></ul>
+    <h3>Where data comes from</h3><p class="todo">To fill in.</p>
+    <h3>Interaction rules</h3>
+    <ul><li>Only shown while eligible cattle on the list are not ticked as vaccinated; if every eligible animal is ticked, it is skipped and any reasons cleared (D3).</li><li>Other’s text can be left empty.</li><li>Continue goes to Cattle not on the vaccination list (10); from check your answers, back there.</li><li>Back: the note page if they added notes, otherwise Add a note?</li></ul>
+    
+    <h3>Validation</h3><ul><li>Nothing ticked: <span class="msg">Select reasons why cattle were not vaccinated</span></li></ul>
+    <h3>Data saved</h3><ul><li><code>v18-not-vaccinated-reasons</code>, <code>v18-other-reasons</code></li></ul>
+    <h3>Accessibility</h3><p class="todo">To be worked out.</p>
+  </section>
+
+  <section class="screen" id="s10">
+    <h2>10 – Cattle not on the vaccination list</h2>
+    <p class="path"><code>/vax/v1-8/cattle-not-on-list</code></p>
+    <h3>Purpose</h3><p>Whether there were cattle on the farm that weren’t on the list.</p>
+    <h3>Elements</h3>
+    <ul><li>Heading “Were there other cattle on the farm that were not on the list?”; Yes / No.</li></ul>
+    <h3>Where data comes from</h3><p class="todo">To fill in.</p>
+    <h3>Interaction rules</h3>
+    <ul><li>Yes goes to Add an animal (10a).</li><li>No clears any added cattle and goes to Check your answers (11).</li><li>Back: the reasons, the note page or Add a note?, whichever came before.</li></ul>
+    
+    <h3>Validation</h3><ul><li>Nothing chosen: <span class="msg">Select 'Yes' if there were cattle on the farm that were not on the list</span></li></ul>
+    <h3>Data saved</h3><ul><li><code>v18-unexpected-answer</code></li></ul>
+    <h3>Accessibility</h3><p class="todo">To be worked out.</p>
+  </section>
+
+  <section class="screen" id="s10a">
+    <h2>10a – Add an animal</h2>
+    <p class="path"><code>/vax/v1-8/add-an-animal</code> · Figma 739:15244 · tab title “Add an animal”</p>
+    <h3>Purpose</h3><p>Records cattle that weren’t on the list – or an animal on the list the vaccinator didn’t find there.</p>
+    <h3>Elements</h3>
+    <ul><li>Heading “Add the cattle that were not on the vaccination list”.</li><li>Per animal: “Search for an animal” (official ear tag) and Search; once found, its details (date of birth, sex, breed, last vaccination date), “Was this animal vaccinated?” Yes / No, and “Enter a note for this animal (optional)”.</li><li>An animal on the current list also shows an “Important” banner: “This animal is already on the vaccination list” / “Any changes you make here will update what you have already reported for it.”</li><li>“Add another animal”, Remove.</li><li>“Continue and save”, “Save and continue later”.</li></ul>
+    <h3>Where data comes from</h3><p class="todo">To fill in.</p>
+    <h3>Interaction rules</h3>
+    <ul><li>Search finds animals on other farms and animals on this farm’s list – the vaccinator isn’t stopped, as they searched because they didn’t see it (U10).</li><li>An animal ticked as vaccinated on 8 opens with Yes chosen and this report’s date as its last vaccination.</li><li>One answer per animal (D2): Yes / No here for an animal on the list ticks or unticks it on 8, and changing it on 8 changes it here.</li><li>Yes / No only – no reasons for not vaccinating, no “unidentified cattle” question.</li><li>Continue goes to Check your answers (11).</li></ul>
+    
+    <h3>Validation</h3><ul><li>Tag empty or not found: <span class="msg">You must enter a valid ear tag number</span></li><li>Found, nothing chosen: <span class="msg">Select ‘Yes’ if the animal was vaccinated</span></li></ul><p>Each prefixed “Animal [n]: ” in the summary.</p>
+    <h3>Data saved</h3><ul><li><code>v18-unexpected</code> – ear tag, vaccinated, note for each animal (and <code>v18-vaccinated-cattle</code> for animals on the list).</li></ul>
+    <h3>Accessibility</h3><p class="todo">To be worked out.</p>
+  </section>
+
+  <section class="screen" id="s11">
+    <h2>11 – Check your answers</h2>
+    <p class="path"><code>/vax/v1-8/check-answers</code> · tab title “Check your answers”</p>
+    <h3>Purpose</h3><p>Everything in the report, to check and change before submitting.</p>
+    <h3>Elements</h3>
+    <ul><li>Heading “Check your answers before submitting vaccination details”.</li><li>Vaccine details: date of vaccination (Change), batch and diluent numbers and expiry (Change).</li><li>Vaccination summary – Cattle information: total cattle on the vaccination list, total eligible to vaccinate, vaccinated cattle (Change), eligible cattle not vaccinated; “Reasons for not vaccinating” as a bulleted list (Change) while eligible cattle are left unvaccinated.</li><li>The cattle, one section per page of the list (“Page N of N: cattle range 0013 to 0085”): row number, ear tag (last 4 bold), “Vaccinated”, “Not vaccinated” or “Vaccinated [n] months ago ([date])”, Change; notes under the animal. A heavy line every 5th row.</li><li>Cattle not on the vaccination list: “Added cattle” count (Change), then each animal with Vaccinated / Not vaccinated and its note.</li><li>Declaration: “By submitting these vaccination details, you certify that:” – authorised to administer Cattle BCG (cBCG); the information is correct; recorded all cattle vaccinated with cBCG during the visit; given the farmer the vaccine and diluent batch numbers and the withdrawal period; advised the farmer to keep this in their medicine records. Checkbox “I agree with this declaration”.</li><li>“Submit vaccination details”, “Save and continue later”.</li></ul>
+    <h3>Where data comes from</h3><p class="todo">To fill in.</p>
+    <h3>Interaction rules</h3>
+    <ul><li>Counts are of the cattle on the list made (its filters), not the whole herd.</li><li>Calves too young show “Not vaccinated” (no age); cattle vaccinated in the last 12 months show when.</li><li>Animals on the list added on 10a show in the list (their note with the others); only animals not on the list are under “Cattle not on the vaccination list”.</li><li>Each Change opens its screen; saving there comes back here. An animal’s Change opens Animal vaccination status (11a).</li><li>Submit saves the report (D7). Cattle still eligible on the farm: Part vaccination report (12). None: the task closes – Vaccination report complete (12a) (D8).</li><li>Back: Add an animal, or Cattle not on the vaccination list if No.</li></ul>
+    
+    <h3>Validation</h3><ul><li>Submit without the declaration ticked: <span class="msg">Declaration must be checked before continuing.</span></li></ul><p>Save and continue later doesn’t need the tick.</p>
+    <h3>Data saved</h3><ul><li><code>v18-declaration</code></li></ul>
+    <h3>Accessibility</h3><p class="todo">To be worked out.</p>
+  </section>
+
+  <section class="screen" id="s11a">
+    <h2>11a – Animal vaccination status</h2>
+    <p class="path"><code>/vax/v1-8/animal-vaccination-status/[ear tag]</code> · tab title “Animal vaccination status”</p>
+    <h3>Purpose</h3><p>Changes one animal’s answer from check your answers.</p>
+    <h3>Elements</h3>
+    <ul><li>Heading “Animal: [ear tag]”; “Was the animal number [ear tag] vaccinated?” Yes / No.</li><li>“Enter a note for this animal (optional)”.</li><li>“Continue”, “Save and continue later”.</li></ul>
+    <h3>Where data comes from</h3><p class="todo">To fill in.</p>
+    <h3>Interaction rules</h3>
+    <ul><li>Opens on Yes if the animal is ticked as vaccinated; otherwise nothing is chosen.</li><li>No reasons and no batch question (one batch).</li><li>Yes / No changes its tick on 8 (and its answer on 10a if added there) (D2). The note replaces its note; emptying it removes it.</li><li>Continue goes back to check your answers with the animal’s row highlighted and focused – by way of the reasons (9) if eligible cattle are now left unvaccinated and none were given. Back goes to the row too.</li></ul>
+    
+    <h3>Validation</h3><ul><li>Nothing chosen: <span class="msg">Select 'Yes' if this animal was vaccinated</span></li></ul>
+    <h3>Data saved</h3><ul><li><code>v18-vaccinated-cattle</code>, <code>v18-notes</code></li></ul>
+    <h3>Accessibility</h3><p class="todo">To be worked out.</p>
+  </section>
+
+  <section class="screen" id="s12">
+    <h2>12 – Part vaccination report</h2>
+    <p class="path"><code>/vax/v1-8/part-vaccination-report</code> · tab title “Part vaccination report”</p>
+    <h3>Purpose</h3><p>Confirms a report submitted with eligible cattle still to vaccinate, and what to do next.</p>
+    <h3>Elements</h3>
+    <ul><li>Panel “Part vaccination report submitted”.</li><li>“We’ve emailed the TB vaccination report to the livestock keeper. You can also view it in the CPH task list.”</li><li>“Not all cattle on the farm have been vaccinated. This task will stay open until all cattle have been vaccinated or marked as not eligible.”</li><li>What happens next – “If you are returning to the farm:” go to the CPH task list; create a new vaccination list; download and print it; take it to the farm; after the visit, report the vaccination status.</li><li>“You can also close the task manually. To do this, go to the CPH task list and select ‘Close task’.”</li><li>“Return to the CPH task list”.</li></ul>
+    <h3>Where data comes from</h3><p class="todo">To fill in.</p>
+    <h3>Interaction rules</h3>
+    <ul><li>Shown when, after the report, cattle on the farm are still eligible to vaccinate (a filtered list can be fully vaccinated and still leave some).</li><li>The button goes to the vaccination task (4), which shows the report and “Close task”.</li></ul>
+    <div class="proto"><strong>Prototype:</strong> assumes we have the keeper’s email address; nothing is emailed.</div>
+    <h3>Validation</h3><p>None.</p>
+    <h3>Data saved</h3><p>Nothing – the report was saved on submit (D7).</p>
+    <h3>Accessibility</h3><p class="todo">To be worked out.</p>
+  </section>
+
+  <section class="screen" id="s12a">
+    <h2>12a – Vaccination report complete</h2>
+    <p class="path"><code>/vax/v1-8/vaccination-report-complete</code> · Figma 483:15228 · tab title “Vaccination report complete”</p>
+    <h3>Purpose</h3><p>Confirms a report that leaves no cattle on the farm to vaccinate – the task has closed.</p>
+    <h3>Elements</h3>
+    <ul><li>Panel “Vaccination report complete”.</li><li>“We’ve emailed the TB vaccination report to the livestock keeper. You can also view it in the CPH task list.”</li><li>“Return to the task list”.</li></ul>
+    <h3>Where data comes from</h3><p class="todo">To fill in.</p>
+    <h3>Interaction rules</h3>
+    <ul><li>Shown when, after the report, no cattle on the farm are still eligible to vaccinate.</li><li>The task is closed: the button goes to the vaccination task (4), which shows only the reports made; the task list shows it Complete.</li></ul>
+    <div class="proto"><strong>Prototype:</strong> assumes we have the keeper’s email address (the design’s other version: “The TB vaccination report is ready. You can download it from the CPH task list.”); nothing is emailed.</div>
+    <h3>Validation</h3><p>None.</p>
+    <h3>Data saved</h3><p>Nothing – the report was saved on submit (D7).</p>
+    <h3>Accessibility</h3><p class="todo">To be worked out.</p>
+  </section>
+
+  <section class="screen" id="list">
+    <h2>Vaccination list (V5)</h2>
+    <p class="path"><code>/vax/vaccination-listv5?cph=12/390/6810</code> · “Download list of cattle” on 4, new tab</p>
+    <h3>Purpose</h3><p>The printable list the vaccinator takes to the farm, with a front sheet and a slip.</p>
+    <h3>Elements</h3>
+    <ul><li>Front sheet: farm, CPH, vaccination date line, vaccinator name line, batch boxes; slip headed “Vaccinator” (vaccinator’s name, practice or organisation, signature), “Cut along the dashed line and give the slip to the livestock keeper.”; the keeper’s part says “You will receive a copy of your vaccination report to your email [address]. If you need a paper copy, contact APHA customer services.”</li><li>Table: No., Ear tag (last 4 bold), tick box (heading is a ticked box icon, “Vaccinated” for screen readers), DoB, Sex, Breed, Notes.</li><li>Footer at the bottom of every page: range of last 4 digits, page number.</li></ul>
+    <h3>Where data comes from</h3><p class="todo">To fill in.</p>
+    <h3>Interaction rules</h3>
+    <ul><li>Only the cattle on the list made (its filters); 40 per page.</li><li>Heavy line every 5th row; shared last 4 digits barred.</li><li>Ear tag column has room for one more digit in future.</li></ul>
+    
+    <h3>Validation</h3><p>None.</p>
+    <h3>Data saved</h3><p>Nothing.</p>
+    <h3>Accessibility</h3><p class="todo">To be worked out.</p>
+  </section>
+
+  <section class="screen" id="report">
+    <h2>Vaccinated cattle report (v2)</h2>
+    <p class="path"><code>/vax/vaxreport_v2?v18=N</code> · the report link on a reported list card on 4, new tab</p>
+    <h3>Purpose</h3><p>What one submitted report recorded, for the keeper – as vaxreport_v1, with “Vaccinator’s name” for “Veterinary surgeon”.</p>
+    <h3>Elements</h3>
+    <ul><li>APHA logo, “Bovine TB vaccination”, farm, CPH number, reference number (the task’s).</li><li>Vaccination details: vaccination date, vaccinator’s name; vaccine batch number and expiry, diluent batch number and expiry.</li><li>Medicine withdrawal period: “Meat can enter the food chain from” [date], “Milk withholding period” “0 days”.</li><li>Keep this report: “You must keep these details to meet medicine regulations and farm assurance scheme requirements.”</li><li>Cattle details: number of cattle vaccinated.</li><li>Identification of vaccinated cattle: official ear tag number, date of birth, sex, breed.</li></ul>
+    <h3>Where data comes from</h3><p class="todo">To fill in.</p>
+    <h3>Interaction rules</h3>
+    <ul><li>Each report is its own: only the cattle vaccinated in it, with its own date and batch.</li><li>Meat date: 91 days after the vaccination date.</li><li>Cattle not on the list reported as vaccinated are listed after the cattle on it.</li></ul>
+    <div class="proto"><strong>Prototype:</strong> the vaccinator’s name is the name given at log in (“Alex Morgan” if none). v1-7 keeps using vaxreport_v1.</div>
+    <h3>Validation</h3><p>None.</p>
+    <h3>Data saved</h3><p>Nothing.</p>
+    <h3>Accessibility</h3><p class="todo">To be worked out.</p>
+  </section>
+
+  <section class="screen" id="header">
+    <h2>Header and banner</h2>
+    <h3>Elements</h3>
+    <ul><li>GOV.UK header; service navigation: “Manage Bovine TB”, “My tasks”, “English | Cymraeg”; Beta banner.</li></ul>
+    <h3>Interaction rules</h3>
+    <ul>
+      <li>“My tasks” is hidden before log in; there the service name links to the start page.</li>
+      <li>Report screens have “Save and continue later”, which goes to the vaccination task.</li>
+      <li>Tab titles end “– Manage Bovine TB” and start “Error: ” when there is an error.</li>
+      <li>“Contact us for help” is on every screen.</li>
+    </ul>
+    <div class="proto"><strong>Prototype:</strong> Cymraeg doesn’t go anywhere. Contact details are placeholders.</div>
+  </section>
+
+  <section class="screen" id="farm">
+    <h2>Test farm and data</h2>
+    <div class="proto"><strong>Prototype:</strong> v1-8 runs on Pinecone Grove Farm (CPH 12/390/6810) only – a made-up 407-cow dairy herd (328 eligible), as v1-7. v1-8’s answers have their own session keys (<code>v18-…</code>), so v1-6 and v1-7 aren’t affected.</div>
+  </section>
+
+  <section class="screen" id="decisions">
+    <h2>Decisions</h2>
+    <div class="decided" id="d1">
+      <h3>D1 – Creating a new list deletes the old one</h3>
+      <p>Only one vaccination list at a time. When the vaccinator creates a new list (Yes on Replace your vaccination list, or Change on the list card, then Continue on Cattle on the farm), the old list is deleted. If nothing on the herd has changed, the first “Create new vaccination list” says no new list is needed instead.</p>
+    </div>
+    <div class="decided" id="d2">
+      <h3>D2 – One answer per animal</h3>
+      <p>An animal’s vaccinated answer is the same wherever it is given – Select vaccinated cattle, Add an animal, Animal vaccination status – and changing it in one place changes it everywhere.</p>
+    </div>
+    <div class="decided" id="d3">
+      <h3>D3 – Reasons for not vaccinating are for the visit, not per animal</h3>
+      <p>Asked once, only while eligible cattle are left unvaccinated – not when only non-eligible cattle on the list aren’t ticked (was U6). Not asked on Add an animal or Animal vaccination status.</p>
+    </div>
+    <div class="decided" id="d4">
+      <h3>D4 – Change on the list card doesn’t ask to replace the list (was U2)</h3>
+      <p>Change opens Cattle on the farm with the list’s choices filled in, so the vaccinator can edit the filters – or put them back – before continuing. Only “Create new vaccination list” asks first.</p>
+    </div>
+    <div class="decided" id="d5">
+      <h3>D5 – Report status “In progress” (was U4)</h3>
+      <p>Once the report has started (any answer given, from the vaccination date on), the list card’s Report status shows a green “In progress” tag instead of “To do”.</p>
+    </div>
+    <div class="decided" id="d6">
+      <h3>D6 – Inset text only when there is more than one page (was U9)</h3>
+      <p>On Select vaccinated cattle, searching for an animal takes the vaccinator to its page and position and selects it there, so the inset text “The animals you select are saved when you go to another page.” still applies. It is only left out when the whole list fits on one page.</p>
+    </div>
+    <div class="decided" id="d7">
+      <h3>D7 – What submitting a report does (was U5)</h3>
+      <p>The report is kept with the list it was made on and shown on the vaccination task, with its vaccinated cattle report. The cattle vaccinated in it count as vaccinated from its date, so the next list shows them as “Vaccinated [n] days ago” and not eligible. The list, its filters and the answers are cleared for the next visit. If no cattle on the farm are still eligible, the task closes itself (Complete on the task list); otherwise it stays open, with “Close task”.</p>
+    </div>
+    <div class="decided" id="d8">
+      <h3>D8 – Complete report confirmation (was U1)</h3>
+      <p>When a report leaves no cattle on the farm to vaccinate, “Vaccination report complete” (Figma 483:15228) shows at <code>/vax/v1-8/vaccination-report-complete</code>, then “Return to the task list” goes to the closed vaccination task.</p>
+    </div>
+    <div class="decided" id="d9">
+      <h3>D9 – Closing a task with a list still to report (was U11)</h3>
+      <p>If the vaccinator selects “Close task” while there is a vaccination list with no report submitted on it, Close task (Figma 1026:19570) asks “Do you want to close this task without submitting a report?” at <code>/vax/v1-8/close-task</code>. Yes deletes the list and closes the task; No goes back to the vaccination task. With no open list, “Close task” closes the task straight away.</p>
+    </div>
+  </section>
+
+  <section class="screen" id="unknowns">
+    <h2>Unknowns</h2>
+    <div class="unknown" id="u3">
+      <h3>U3 – Replacing the list during a report</h3>
+      <p class="who">Pick up with: monitor in research</p>
+      <p><strong>Question:</strong> if a report has been started (date, ticks, notes) and the vaccinator replaces the list, what happens to the answers – kept, cleared, or a warning first? We don’t expect this to happen: monitor behaviour before designing for it.</p>
+      <p><strong>Context:</strong> ticks are kept by ear tag, so animals no longer on the new list drop out of the counts.</p>
+      <div class="proto"><strong>Prototype:</strong> answers are kept.</div>
+    </div>
+    <div class="unknown" id="u7">
+      <h3>U7 – Batch number format</h3>
+      <p class="who">Pick up with: to confirm</p>
+      <p><strong>Question:</strong> what do vaccine and diluent batch numbers actually look like? Once confirmed: should they be checked against that format (the hint’s example is 125007G)?</p>
+      
+      <div class="proto"><strong>Prototype:</strong> any text is accepted.</div>
+    </div>
+    <div class="unknown" id="u8">
+      <h3>U8 – Error wording to align</h3>
+      <p class="who">Pick up with: content designer</p>
+      <p><strong>Question:</strong> quotes differ – ‘Yes’ (curly) on some errors, &#39;Yes&#39; (straight) on others. Which do we use? (The note page’s “You must enter a comment” is now “Enter a note”.)</p>
+      
+      <div class="proto"><strong>Prototype:</strong> as listed in each screen’s Validation.</div>
+    </div>
+    <div class="unknown" id="u10">
+      <h3>U10 – Animals on the list added on Add an animal</h3>
+      <p class="who">Pick up with: to confirm on 22 December 2026</p>
+      <p><strong>Question:</strong> the page heading (“Add the cattle that were not on the vaccination list”) and the question before it ask about cattle not on the list, but animals on the list can be added too. Reword to say it is to record the vaccinated cattle?</p>
+      
+      <div class="proto"><strong>Prototype:</strong> wording unchanged; animals on the list get the “Important” banner.</div>
+    </div>
+  </section>
+
+</main>
+</div>
+</body>
+</html>

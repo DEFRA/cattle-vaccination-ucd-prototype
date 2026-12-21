@@ -1,0 +1,130 @@
+{% extends "layouts/main.html" %}
+
+{# v1-8 screen 3, Task list – the same as v1-7 3-my-tasks. URL
+   /vax/v1-8/task-list; taskCompleteOn comes from its route (routes.js,
+   search for VAX_V18).
+
+   My tasks (Figma node 723:15890): the vet's task list,
+   one summary card per task. The "My tasks" link in the header comes
+   here. Both tasks open the CPH task list. The values marked as dynamic
+   in the design are example values for now. #}
+
+{% set userName = data['vaccinator-name'] or '[user name]' %}
+
+{# Pinecone Grove's task is In progress once work has started on it: a
+   vaccination list made, or a report submitted (v1-8's own answers –
+   v18-vax-list, v18-reports – not v1-7's). #}
+{% set pineconeStarted = data['v18-vax-list'] or (data['v18-reports'] | length) %}
+{# Complete (Figma: completed card): its latest report was complete, or the
+   task was closed – taskCompleteOn, from the route. #}
+{% set pineconeComplete = taskCompleteOn %}
+
+{% set tasks = [
+  {
+    farm: 'Pinecone Grove Farm',
+    taskNumber: 'VACTB-104523',
+    cph: '12/390/6810',
+    postcode: 'YO7 4PG',
+    action: 'View work' if pineconeComplete else ('Continue work' if pineconeStarted else 'Start work'),
+    complete: pineconeComplete,
+    completeOn: taskCompleteOn,
+    created: '23 days ago',
+    booking: '7 December 2026',
+    due: '16 December 2026',
+    status: 'In progress' if pineconeStarted else 'To do',
+    tagClass: 'govuk-tag--green' if pineconeStarted else 'govuk-tag--blue'
+  },
+  {
+    farm: 'Hill farm',
+    taskNumber: 'VACTB-104871',
+    cph: '12/345/6789',
+    postcode: 'HG3 5QT',
+    action: 'Start work',
+    created: '1 day ago',
+    booking: '-',
+    due: '23 December 2026',
+    status: 'To do',
+    tagClass: 'govuk-tag--blue'
+  }
+] %}
+
+{% block pageTitle %}
+  Task list – Manage Bovine TB
+{% endblock %}
+
+{% block header %}
+  {% include "includes/vax/header-v1-8.html" %}
+{% endblock %}
+
+{% block beforeContent %}
+{% endblock %}
+
+{% block content %}
+<style>
+  /* Keep "Continue work" / "Start work" on one line; a long card title
+     wraps instead. */
+  .govuk-summary-card__actions { white-space: nowrap; }
+</style>
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <h1 class="govuk-heading-l">{{ userName }}’s task list</h1>
+
+    {# Completed tasks go to the bottom of the list. #}
+    {% set ordered = (tasks | rejectattr('complete')).concat(tasks | selectattr('complete')) %}
+    {% for task in ordered %}
+      <div class="govuk-summary-card">
+        <div class="govuk-summary-card__title-wrapper">
+          <h2 class="govuk-summary-card__title">{{ task.farm }}<br>TB task number {{ task.taskNumber }}</h2>
+          <ul class="govuk-summary-card__actions">
+            <li class="govuk-summary-card__action">
+              {# Both tasks open the CPH dashboard (Pinecone Grove's). #}
+              <a class="govuk-link" href="/vax/v1-8/vaccination-task">{{ task.action }}<span class="govuk-visually-hidden"> ({{ task.farm }}, TB task number {{ task.taskNumber }})</span></a>
+            </li>
+          </ul>
+        </div>
+        <div class="govuk-summary-card__content">
+          <dl class="govuk-summary-list">
+            <div class="govuk-summary-list__row">
+              <dt class="govuk-summary-list__key">Task type</dt>
+              <dd class="govuk-summary-list__value">TB vaccination</dd>
+            </div>
+            <div class="govuk-summary-list__row">
+              <dt class="govuk-summary-list__key">CPH number</dt>
+              <dd class="govuk-summary-list__value">{{ task.cph }}</dd>
+            </div>
+            <div class="govuk-summary-list__row">
+              <dt class="govuk-summary-list__key">Post code</dt>
+              <dd class="govuk-summary-list__value">{{ task.postcode }}</dd>
+            </div>
+            {% if task.complete %}
+            <div class="govuk-summary-list__row">
+              <dt class="govuk-summary-list__key">Complete date</dt>
+              <dd class="govuk-summary-list__value">{{ task.completeOn }}</dd>
+            </div>
+            {% else %}
+            <div class="govuk-summary-list__row">
+              <dt class="govuk-summary-list__key">Task created</dt>
+              <dd class="govuk-summary-list__value">{{ task.created }}</dd>
+            </div>
+            <div class="govuk-summary-list__row">
+              <dt class="govuk-summary-list__key">Booking date</dt>
+              <dd class="govuk-summary-list__value">{{ task.booking }}</dd>
+            </div>
+            {% endif %}
+            <!-- <div class="govuk-summary-list__row">
+              <dt class="govuk-summary-list__key">Due date</dt>
+              <dd class="govuk-summary-list__value">{{ task.due }}</dd>
+            </div> -->
+            <div class="govuk-summary-list__row">
+              <dt class="govuk-summary-list__key">Status</dt>
+              <dd class="govuk-summary-list__value">{% if task.complete %}Complete{% else %}<strong class="govuk-tag {{ task.tagClass }}">{{ task.status }}</strong>{% endif %}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    {% endfor %}
+
+    {% include "includes/vax/contact-us-for-help-v1-8.html" %}
+  </div>
+</div>
+{% endblock %}

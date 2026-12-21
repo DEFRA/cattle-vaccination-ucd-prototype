@@ -1,0 +1,275 @@
+{% extends "layouts/main.html" %}
+
+{# v1-8 screen 11, check your answers – copied from v1-7 14-check-answers.
+   URL /vax/v1-8/check-answers. Read back from v1-8's own answers by the
+   route (routes.js, search for VAX_V18_CHECK).
+
+   Each Change goes back to the screen the answer came from with
+   ?from=check; saving there comes back here. An animal's Change opens
+   animal-vaccination-status for it; back here, its row is focused. The reasons show only
+   while eligible cattle are left unvaccinated. Cattle on the list added on
+   add-an-animal show in the list; only those not on it are listed under
+   "Cattle not on the vaccination list". #}
+
+{% block pageTitle %}
+  {% if declarationError %}Error: {% endif %}Check your answers – Manage Bovine TB
+{% endblock %}
+
+{% block header %}
+  {% include "includes/vax/header-v1-8.html" %}
+{% endblock %}
+
+{% block beforeContent %}
+  <a href="{{ backHref }}" class="govuk-back-link">Back</a>
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+
+    {% if declarationError %}
+      <div class="govuk-error-summary" data-module="govuk-error-summary">
+        <div role="alert">
+          <h2 class="govuk-error-summary__title">There is a problem</h2>
+          <div class="govuk-error-summary__body">
+            <ul class="govuk-list govuk-error-summary__list">
+              <li><a href="#v18-declaration">{{ declarationError }}</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    <span class="govuk-caption-l">Report TB vaccination for {{ farm }}</span>
+    <h1 class="govuk-heading-l">Check your answers before submitting vaccination details</h1>
+
+    {# Everything sits in the two-thirds column (GOV.UK 2/3 – 1/3 layout). #}
+
+    <h2 class="govuk-heading-m">Vaccine details</h2>
+    <dl class="govuk-summary-list govuk-!-margin-bottom-9">
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Date of vaccination</dt>
+        <dd class="govuk-summary-list__value">{{ vaccinationDate }}</dd>
+        <dd class="govuk-summary-list__actions">
+          <a class="govuk-link" href="/vax/v1-8/vaccination-date?from=check">Change<span class="govuk-visually-hidden"> date of vaccination</span></a>
+        </dd>
+      </div>
+      {% for batch in batches %}
+        <div class="govuk-summary-list__row govuk-summary-list__row--no-border">
+          <dt class="govuk-summary-list__key">Vaccine batch number</dt>
+          <dd class="govuk-summary-list__value">{{ batch.batchNumber }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="/vax/v1-8/vaccine-details?from=check">Change<span class="govuk-visually-hidden"> vaccine batch</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row govuk-summary-list__row--no-border govuk-summary-list__row--no-actions">
+          <dt class="govuk-summary-list__key">Batch expiry date</dt>
+          <dd class="govuk-summary-list__value">{{ batch.expiry }}</dd>
+        </div>
+        <div class="govuk-summary-list__row govuk-summary-list__row--no-border govuk-summary-list__row--no-actions">
+          <dt class="govuk-summary-list__key">Diluent number</dt>
+          <dd class="govuk-summary-list__value">{{ batch.diluentNumber }}</dd>
+        </div>
+        <div class="govuk-summary-list__row govuk-summary-list__row--no-actions">
+          <dt class="govuk-summary-list__key">Diluent expiry date</dt>
+          <dd class="govuk-summary-list__value">{{ batch.diluentExpiry }}</dd>
+        </div>
+      {% endfor %}
+    </dl>
+
+    {# Vaccination summary, counted by vaxV18Check in routes.js: the cattle
+       on the vaccination list made (its filters), not the whole herd. #}
+    <h2 class="govuk-heading-m">Vaccination summary</h2>
+    <h3 class="govuk-heading-s govuk-!-margin-bottom-2">Cattle information</h3>
+    <dl class="govuk-summary-list govuk-!-margin-bottom-9">
+      <div class="govuk-summary-list__row govuk-summary-list__row--no-actions">
+        <dt class="govuk-summary-list__key">Total cattle on the vaccination list</dt>
+        <dd class="govuk-summary-list__value">{{ summary.total }}</dd>
+      </div>
+      <div class="govuk-summary-list__row govuk-summary-list__row--no-actions">
+        <dt class="govuk-summary-list__key">Total cattle eligible to vaccinate</dt>
+        <dd class="govuk-summary-list__value">{{ summary.toVaccinate }}</dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Vaccinated cattle</dt>
+        <dd class="govuk-summary-list__value">{{ summary.vaccinated }}</dd>
+        <dd class="govuk-summary-list__actions">
+          <a class="govuk-link" href="/vax/v1-8/select-vaccinated-cattle?from=check">Change<span class="govuk-visually-hidden"> vaccinated cattle</span></a>
+        </dd>
+      </div>
+      <div class="govuk-summary-list__row govuk-summary-list__row--no-actions">
+        <dt class="govuk-summary-list__key">Eligible cattle not vaccinated</dt>
+        <dd class="govuk-summary-list__value">{{ summary.remaining }}</dd>
+      </div>
+      {% if reasons | length %}
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Reasons for not vaccinating</dt>
+          <dd class="govuk-summary-list__value">
+            {% if reasons | length == 1 %}{{ reasons[0] }}{% else %}
+              <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0">
+                {% for r in reasons %}<li>{{ r }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+          </dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="/vax/v1-8/reasons-for-not-vaccinating?from=check">Change<span class="govuk-visually-hidden"> reasons for not vaccinating</span></a>
+          </dd>
+        </div>
+      {% endif %}
+    </dl>
+
+    {% for p in cattlePages %}
+      <h2 class="govuk-heading-m">Page {{ p.page }} of {{ totalPages }}: cattle range {{ p.range }}</h2>
+      <dl class="govuk-summary-list govuk-!-margin-bottom-9 app-cattle-list">
+        {% for animal in p.cattle %}
+          {% set note = animalNotes[animal.id] %}
+          {% set fifth = loop.index % 5 == 0 and not loop.last %}
+          <div class="govuk-summary-list__row{% if note %} govuk-summary-list__row--no-border{% elif fifth %} app-row--fifth{% endif %}" id="animal-{{ animal.id }}">
+            <dt class="govuk-summary-list__key app-tag"><span class="app-row-number">{{ animal.number }}</span>{{ animal.tagStart }}<strong class="app-last4{% if animal.isDuplicate %} app-last4--duplicate{% endif %}"{% if animal.isDuplicate %} title="Another animal on this farm shares the last 4 digits of this ear tag"{% endif %}>{{ animal.last4 }}</strong></dt>
+            {# "Animal was not presented" (screen 15) shows as a dash, like an
+               animal with no answer: quicker to scan. #}
+            {# Reasons without "Not eligible: " in front, e.g. "Too young",
+               and "Not at location" for the shared "not present on the CPH". #}
+            {% set shown = animal.value | replace('Not eligible: ', '') %}
+            {% if shown != animal.value %}{% set shown = (shown.charAt(0) | upper) + shown.slice(1) %}{% endif %}
+            {% if animal.value == 'Not eligible: not present on the CPH' %}{% set shown = 'Not at location' %}{% endif %}
+            {% if animal.value == 'Not eligible: too young' %}{% set shown = 'Animal under 21 days old' %}{% endif %}
+            {% if animal.value == 'Not eligible: animal deceased' %}{% set shown = 'Animal has died' %}{% endif %}
+            <dd class="govuk-summary-list__value">{{ 'Not vaccinated' if animal.value == 'Animal was not presented' else shown }}</dd>
+            <dd class="govuk-summary-list__actions">
+              <a class="govuk-link" href="{{ animal.href }}">Change<span class="govuk-visually-hidden"> {{ animal.tag }}</span></a>
+            </dd>
+          </div>
+          {# A note about this animal (add-a-note-about-an-animal, or
+             add-an-animal for one on the list). #}
+          {% if note %}
+            <div class="govuk-summary-list__row govuk-summary-list__row--no-actions{% if fifth %} app-row--fifth{% endif %}">
+              <dt class="govuk-summary-list__key"><span class="app-row-number"></span>Notes</dt>
+              <dd class="govuk-summary-list__value">{{ note }}</dd>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </dl>
+    {% endfor %}
+
+    {# Cattle that were not on the list (add-an-animal), each with its
+       note. Always shown, so cattle can be added from here. #}
+    <h2 class="govuk-heading-m">Cattle not on the vaccination list</h2>
+    <dl class="govuk-summary-list govuk-!-margin-bottom-9 app-cattle-list app-cattle-list--extra">
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Added cattle</dt>
+        <dd class="govuk-summary-list__value">{{ unexpectedCattle | length }}</dd>
+        <dd class="govuk-summary-list__actions">
+          <a class="govuk-link" href="/vax/v1-8/add-an-animal?from=check">Change<span class="govuk-visually-hidden"> added cattle</span></a>
+        </dd>
+      </div>
+      {% for animal in unexpectedCattle %}
+        {% set fifth = loop.index % 5 == 0 and not loop.last %}
+        <div class="govuk-summary-list__row{% if animal.note %} govuk-summary-list__row--no-border{% elif fifth %} app-row--fifth{% endif %}">
+          <dt class="govuk-summary-list__key app-tag">{{ animal.tag.slice(0, -4) }}<strong class="app-last4">{{ animal.tag.slice(-4) }}</strong></dt>
+          <dd class="govuk-summary-list__value">{{ animal.value }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="/vax/v1-8/add-an-animal?from=check">Change<span class="govuk-visually-hidden"> {{ animal.tag }}</span></a>
+          </dd>
+        </div>
+        {% if animal.note %}
+          <div class="govuk-summary-list__row govuk-summary-list__row--no-actions{% if fifth %} app-row--fifth{% endif %}">
+            <dt class="govuk-summary-list__key">Notes</dt>
+            <dd class="govuk-summary-list__value">{{ animal.note }}</dd>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </dl>
+
+    <h2 class="govuk-heading-m">Declaration</h2>
+    <p class="govuk-body">By submitting these vaccination details, you certify that:</p>
+    <ul class="govuk-list govuk-list--bullet">
+      <li>you are authorised to administer Cattle BCG (cBCG)</li>
+      <li>the information you have provided is correct</li>
+      <li>you have recorded all cattle vaccinated with cBCG during the visit</li>
+      <li>you have provided the farmer with the vaccine and diluent batch numbers and the applicable withdrawal period</li>
+      <li>you have advised the farmer to keep this information in their medicine records</li>
+    </ul>
+
+    <form action="/vax/v1-8/check-answers" method="post" novalidate>
+      {# Must be ticked to submit (not to save and continue later). #}
+      <div class="govuk-form-group{% if declarationError %} govuk-form-group--error{% endif %}">
+        <fieldset class="govuk-fieldset"{% if declarationError %} aria-describedby="v18-declaration-error"{% endif %}>
+          <legend class="govuk-fieldset__legend govuk-visually-hidden">Declaration</legend>
+          {% if declarationError %}
+            <p id="v18-declaration-error" class="govuk-error-message"><span class="govuk-visually-hidden">Error:</span> {{ declarationError }}</p>
+          {% endif %}
+          <input type="hidden" name="v18-declaration" value="_unchecked">
+          <div class="govuk-checkboxes" data-module="govuk-checkboxes">
+            <div class="govuk-checkboxes__item">
+              <input class="govuk-checkboxes__input" id="v18-declaration" name="v18-declaration" type="checkbox" value="yes"{% if 'yes' in (data['v18-declaration'] or []) %} checked{% endif %}>
+              <label class="govuk-label govuk-checkboxes__label" for="v18-declaration">I agree with this declaration</label>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="govuk-button-group">
+        <button type="submit" class="govuk-button" data-module="govuk-button">Submit vaccination details</button>
+        <button type="submit" formaction="/vax/v1-8/check-answers?save-later=1" class="govuk-button govuk-button--secondary" data-module="govuk-button">Save and continue later</button>
+      </div>
+    </form>
+
+    {% include "includes/vax/contact-us-for-help-v1-8.html" %}
+
+  </div>
+</div>
+
+<style>
+  /* Cattle rows: the list's row number before the ear tag, and a heavy
+     line after every 5th animal so the vet can count down in fives, as on
+     the paper chart (Figma 362:13592). */
+  .app-cattle-list .app-row-number {
+    display: inline-block;
+    min-width: 2.5em;
+    padding-right: 20px;
+    text-align: right;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Ear tags: regular weight, only the last 4 digits bold. */
+  .app-cattle-list .app-tag { font-weight: 400; }
+  .app-cattle-list .app-last4 { font-weight: 700; }
+  /* Marked in the template rather than nth-child, as a note adds a row. */
+  .app-cattle-list .app-row--fifth { border-bottom: 3px solid #0b0c0c; }
+  /* Number and ear tag stay on one line; the note column wraps instead. */
+  .app-cattle-list .govuk-summary-list__key { white-space: nowrap; }
+  @media (min-width: 40.0625em) {
+    /* The summary list is a fixed table: 30% is too narrow for the number
+       and the whole ear tag, so the key takes 40%. */
+    .app-cattle-list .govuk-summary-list__key { width: 40%; }
+  }
+  /* Shared last 4 digits – a bar above and below, as on the printed list
+     and the select screens. */
+  .app-last4--duplicate {
+    border-top: 3px solid #0b0c0c;
+    border-bottom: 3px solid #0b0c0c;
+  }
+  /* The row just edited, until focus moves on. */
+  .app-row--found { background: #fff7bf; }
+</style>
+<script data-focus-id="{{ focusId }}">
+  // Back from editing an animal: highlight its row and focus its Change
+  // link, after the GOV.UK scripts have started so nothing takes focus.
+  ;(function () {
+    var focusId = document.currentScript.getAttribute('data-focus-id')
+    if (!focusId) return
+    var row = document.getElementById('animal-' + focusId)
+    if (!row) return
+    var link = row.querySelector('a')
+    row.classList.add('app-row--found')
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        link.focus()
+        row.scrollIntoView({ block: 'center' })
+        link.addEventListener('blur', function () { row.classList.remove('app-row--found') }, { once: true })
+      }, 0)
+    })
+  })()
+</script>
+{% endblock %}

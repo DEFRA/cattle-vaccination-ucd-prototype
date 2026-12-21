@@ -1,0 +1,116 @@
+{% extends "layouts/main.html" %}
+
+{# v1-8 screen 7, mark eligible cattle as vaccinated – copied from v1-7
+   9-all-cattle-vaccinated, with the Figma heading and hint (node
+   583:44635). URL /vax/v1-8/mark-as-vaccinated. After vaccine details (6).
+   Saved as v18-mark-all-vaccinated (yes/no). Either answer goes on to
+   select-vaccinated-cattle (8): Yes ticks every eligible animal there to
+   check, No ticks none (routes.js, search for VAX_V18).
+   Nothing chosen: "Select ‘Yes’ if you want to mark all cattle as
+   vaccinated", shown by the script. #}
+
+{% block pageTitle %}
+  Mark eligible cattle as vaccinated – Manage Bovine TB
+{% endblock %}
+
+{% block header %}
+  {% include "includes/vax/header-v1-8.html" %}
+{% endblock %}
+
+{% block beforeContent %}
+  <a href="/vax/v1-8/vaccine-details" class="govuk-back-link">Back</a>
+{% endblock %}
+
+{% block content %}
+<style>
+  .govuk-error-message[hidden], .govuk-error-summary[hidden] { display: none; }
+</style>
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+
+    <div class="govuk-error-summary" id="error-summary" tabindex="-1" hidden>
+      <div role="alert">
+        <h2 class="govuk-error-summary__title">There is a problem</h2>
+        <div class="govuk-error-summary__body">
+          <ul class="govuk-list govuk-error-summary__list">
+            <li><a href="#all-cattle-vaccinated">Select ‘Yes’ if you want to mark all cattle as vaccinated</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <form id="all-cattle-vaccinated-form" action="/vax/v1-8/mark-as-vaccinated" method="post" novalidate>
+
+      <div class="govuk-form-group" id="all-cattle-vaccinated-group">
+        <fieldset class="govuk-fieldset" aria-describedby="all-cattle-vaccinated-hint">
+          <legend class="govuk-fieldset__legend govuk-fieldset__legend--l">
+            <span class="govuk-caption-l">Report TB vaccination for Pinecone Grove Farm</span>
+            <h1 class="govuk-fieldset__heading">Do you want to mark all eligible cattle on the list as vaccinated on {{ vaccinationDate }}?</h1>
+          </legend>
+          <div id="all-cattle-vaccinated-hint" class="govuk-hint">You can change which cattle are marked as vaccinated before submitting.</div>
+          <p id="all-cattle-vaccinated-error" class="govuk-error-message" hidden>
+            <span class="govuk-visually-hidden">Error:</span> Select ‘Yes’ if you want to mark all cattle as vaccinated
+          </p>
+          <div class="govuk-radios" data-module="govuk-radios">
+            <div class="govuk-radios__item">
+              <input class="govuk-radios__input" id="all-cattle-vaccinated" name="v18-mark-all-vaccinated" type="radio" value="yes"{% if data['v18-mark-all-vaccinated'] == 'yes' %} checked{% endif %}>
+              <label class="govuk-label govuk-radios__label" for="all-cattle-vaccinated">Yes</label>
+            </div>
+            <div class="govuk-radios__item">
+              <input class="govuk-radios__input" id="all-cattle-vaccinated-no" name="v18-mark-all-vaccinated" type="radio" value="no"{% if data['v18-mark-all-vaccinated'] == 'no' %} checked{% endif %}>
+              <label class="govuk-label govuk-radios__label" for="all-cattle-vaccinated-no">No</label>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+
+      <details class="govuk-details">
+        <summary class="govuk-details__summary">
+          <span class="govuk-details__summary-text">Which cattle are eligible?</span>
+        </summary>
+        <div class="govuk-details__text">
+          <p class="govuk-body">Cattle are eligible for vaccination if they are more than 21 days old and:</p>
+          <ul class="govuk-list govuk-list--bullet">
+            <li>have never been vaccinated, or</li>
+            <li>were last vaccinated more than 12 months ago</li>
+          </ul>
+        </div>
+      </details>
+
+      <div class="govuk-button-group">
+        <button type="submit" class="govuk-button" data-module="govuk-button">Continue and save</button>
+        <button type="submit" formaction="/vax/v1-8/mark-as-vaccinated?save-later=1" class="govuk-button govuk-button--secondary" data-module="govuk-button" data-save-later>Save and continue later</button>
+      </div>
+
+    </form>
+
+    {% include "includes/vax/contact-us-for-help-v1-8.html" %}
+
+  </div>
+</div>
+
+<script>
+  // Show the designed error state if no answer is chosen.
+  (function () {
+    var form = document.getElementById('all-cattle-vaccinated-form')
+    var summary = document.getElementById('error-summary')
+    var group = document.getElementById('all-cattle-vaccinated-group')
+    var message = document.getElementById('all-cattle-vaccinated-error')
+    var fieldset = group.querySelector('.govuk-fieldset')
+    var baseTitle = document.title.replace(/^Error: /, '')
+
+    form.addEventListener('submit', function (event) {
+      if (event.submitter && event.submitter.hasAttribute('data-save-later')) return
+      if (form.querySelector('input[name="v18-mark-all-vaccinated"]:checked')) return
+      event.preventDefault()
+      group.classList.add('govuk-form-group--error')
+      message.hidden = false
+      fieldset.setAttribute('aria-describedby', 'all-cattle-vaccinated-hint all-cattle-vaccinated-error')
+      summary.hidden = false
+      document.title = 'Error: ' + baseTitle
+      summary.focus()
+      window.scrollTo(0, 0)
+    })
+  })()
+</script>
+{% endblock %}

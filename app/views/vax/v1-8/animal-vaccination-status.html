@@ -1,0 +1,83 @@
+{% extends "layouts/main.html" %}
+
+{# v1-8 screen 11a, animal vaccination status – copied from v1-7
+   15-change-animal (Figma "Animal", node 378:16427), without the reasons
+   and the batch question (v1-8 has one vaccine batch). URL
+   /vax/v1-8/animal-vaccination-status/<ear tag>, opened from an animal's
+   Change on check-answers. Checked and saved by the route (routes.js,
+   search for VAX_V18_STATUS): Yes / No is the animal's tick on
+   select-vaccinated-cattle, the note is its note on check-answers. #}
+
+{% block pageTitle %}
+  {% if errorMessage %}Error: {% endif %}Animal vaccination status – Manage Bovine TB
+{% endblock %}
+
+{% block header %}
+  {% include "includes/vax/header-v1-8.html" %}
+{% endblock %}
+
+{% block beforeContent %}
+  <a href="/vax/v1-8/check-answers?focus={{ id }}" class="govuk-back-link">Back</a>
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+
+    {% if errorMessage %}
+      <div class="govuk-error-summary" data-module="govuk-error-summary">
+        <div role="alert">
+          <h2 class="govuk-error-summary__title">There is a problem</h2>
+          <div class="govuk-error-summary__body">
+            <ul class="govuk-list govuk-error-summary__list">
+              <li><a href="#v18-status-vaccinated">{{ errorMessage }}</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    <span class="govuk-caption-l">Report TB vaccination for {{ farm }}</span>
+    <h1 class="govuk-heading-l">Animal: {{ tag }}</h1>
+
+    <form action="/vax/v1-8/animal-vaccination-status/{{ id }}" method="post" novalidate>
+
+      <div class="govuk-form-group{% if errorMessage %} govuk-form-group--error{% endif %}">
+        <fieldset class="govuk-fieldset"{% if errorMessage %} aria-describedby="v18-status-vaccinated-error"{% endif %}>
+          <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">
+            <h2 class="govuk-fieldset__heading">Was the animal number {{ tag }} vaccinated?</h2>
+          </legend>
+          {% if errorMessage %}
+            <p id="v18-status-vaccinated-error" class="govuk-error-message">
+              <span class="govuk-visually-hidden">Error:</span> {{ errorMessage }}
+            </p>
+          {% endif %}
+          <div class="govuk-radios" data-module="govuk-radios">
+            <div class="govuk-radios__item">
+              <input class="govuk-radios__input" id="v18-status-vaccinated" name="v18-status-vaccinated" type="radio" value="yes"{% if vaccinated == 'yes' %} checked{% endif %}>
+              <label class="govuk-label govuk-radios__label" for="v18-status-vaccinated">Yes</label>
+            </div>
+            <div class="govuk-radios__item">
+              <input class="govuk-radios__input" id="v18-status-vaccinated-no" name="v18-status-vaccinated" type="radio" value="no"{% if vaccinated == 'no' %} checked{% endif %}>
+              <label class="govuk-label govuk-radios__label" for="v18-status-vaccinated-no">No</label>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="govuk-form-group">
+        <label class="govuk-label govuk-label--s" for="v18-status-note">Enter a note for this animal (optional)</label>
+        <textarea class="govuk-textarea" id="v18-status-note" name="v18-status-note" rows="5">{{ note }}</textarea>
+      </div>
+
+      <div class="govuk-button-group">
+        <button type="submit" name="action" value="continue" class="govuk-button" data-module="govuk-button">Continue</button>
+        <button type="submit" name="action" value="save-later" class="govuk-button govuk-button--secondary" data-module="govuk-button">Save and continue later</button>
+      </div>
+    </form>
+
+    {% include "includes/vax/contact-us-for-help-v1-8.html" %}
+
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "layouts/main.html" %}
+
+{# v1-8 screen 2, Log in – the same as v1-7 2-log-in. URL
+   /vax/v1-8/log-in. Only the name is used: it is saved as
+   vaccinator-name, which the vaccinated cattle report shows as the
+   name of the vaccinator. Email and password can be left empty. #}
+
+{% block pageTitle %}
+  Log in – Manage Bovine TB
+{% endblock %}
+
+{% block header %}
+  {% set hideMyTasks = true %}
+  {% include "includes/vax/header-v1-8.html" %}
+{% endblock %}
+
+{% block beforeContent %}
+  <a href="/vax/v1-8/vaccinate-cattle" class="govuk-back-link">Back</a>
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <h1 class="govuk-heading-l">Log in</h1>
+
+    <form method="post" action="/vax/v1-8/task-list" novalidate>
+      <div class="govuk-form-group">
+        <label class="govuk-label govuk-label--s" for="vaccinator-name">Your name</label>
+        <input class="govuk-input govuk-!-width-two-thirds" id="vaccinator-name" name="vaccinator-name" type="text" autocomplete="name" spellcheck="false" value="{{ data['vaccinator-name'] }}">
+      </div>
+
+      <div class="govuk-form-group">
+        <label class="govuk-label govuk-label--s" for="email">Email address</label>
+        <input class="govuk-input govuk-!-width-two-thirds" id="email" name="email" type="email" autocomplete="email" spellcheck="false" value="email@example.com">
+      </div>
+
+      <div class="govuk-form-group">
+        <label class="govuk-label govuk-label--s" for="password">Password</label>
+        <input class="govuk-input govuk-!-width-two-thirds" id="password" name="password" type="password" autocomplete="current-password" value="password">
+      </div>
+
+      <button type="submit" class="govuk-button" data-module="govuk-button">Log in</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

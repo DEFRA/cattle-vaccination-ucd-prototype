@@ -1,0 +1,46 @@
+{% extends "layouts/main.html" %}
+
+{# v1-8 screen 12, part vaccination report – copied from v1-7 17-submitted
+   (its "part" version, Figma node 378:29606) with new "What happens next"
+   wording. URL /vax/v1-8/part-vaccination-report. Shown after "Submit
+   vaccination details" on check-answers while eligible cattle are still
+   not vaccinated (routes.js, search for part-vaccination-report). #}
+
+{% block pageTitle %}
+  Part vaccination report – Manage Bovine TB
+{% endblock %}
+
+{% block header %}
+  {% include "includes/vax/header-v1-8.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+
+    <div class="govuk-panel govuk-panel--confirmation">
+      <h1 class="govuk-panel__title">Part vaccination report submitted</h1>
+    </div>
+
+    <p class="govuk-body">We’ve emailed the TB vaccination report to the livestock keeper. You can also view it in the CPH task list.</p>
+
+    <p class="govuk-body">Not all cattle on the farm have been vaccinated. This task will stay open until all cattle have been vaccinated or marked as not eligible.</p>
+
+    <h2 class="govuk-heading-m">What happens next</h2>
+    <p class="govuk-body">If you are returning to the farm:</p>
+    <ol class="govuk-list govuk-list--number">
+      <li>Go to the CPH task list.</li>
+      <li>Create a new vaccination list.</li>
+      <li>Download and print the list.</li>
+      <li>Take the printed list with you to the farm.</li>
+      <li>After the visit, return to this service to report the vaccination status of the cattle.</li>
+    </ol>
+    <p class="govuk-body">You can also close the task manually. To do this, go to the CPH task list and select ‘Close task’.</p>
+
+    <a href="/vax/v1-8/vaccination-task" role="button" draggable="false" class="govuk-button govuk-button--secondary" data-module="govuk-button">Return to the CPH task list</a>
+
+    {% include "includes/vax/contact-us-for-help-v1-8.html" %}
+
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends "layouts/main.html" %}
+
+{# v1-8 screen 9, reasons for not vaccinating (Figma
+   "/reasons-for-not-vaccinating", node 551:17565). URL
+   /vax/v1-8/reasons-for-not-vaccinating. After the notes (add-a-note, and
+   add-a-note-about-an-animal if Yes), only when some eligible cattle on
+   the list were not ticked as vaccinated.
+
+   The vet ticks every reason some cattle were not vaccinated, or "I do not
+   want to provide any reasons", which clears the others (GOV.UK "none of
+   these" checkbox, with "Or"). "Other" reveals a box for the reasons;
+   it can be left empty.
+   Saved as v18-not-vaccinated-reasons (the ticks) and
+   v18-other-reasons (the text). Nothing ticked: "Select reasons why cattle
+   were not vaccinated" (routes.js, search for VAX_V18). #}
+
+{% set chosen = data['v18-not-vaccinated-reasons'] or [] %}
+
+{% block pageTitle %}
+  {% if errorMessage %}Error: {% endif %}Reasons for not vaccinating – Manage Bovine TB
+{% endblock %}
+
+{% block header %}
+  {% include "includes/vax/header-v1-8.html" %}
+{% endblock %}
+
+{% block beforeContent %}
+  <a href="{{ checkBackHref or backHref }}" class="govuk-back-link">Back</a>
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+
+    {% if errorMessage %}
+      <div class="govuk-error-summary" data-module="govuk-error-summary">
+        <div role="alert">
+          <h2 class="govuk-error-summary__title">There is a problem</h2>
+          <div class="govuk-error-summary__body">
+            <ul class="govuk-list govuk-error-summary__list">
+              <li><a href="#v18-not-vaccinated-reasons">{{ errorMessage }}</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    <span class="govuk-caption-l">Report TB vaccination for {{ vaxFarm.name }}</span>
+    <h1 class="govuk-heading-l">Reasons for not vaccinating cattle</h1>
+
+    <p class="govuk-body">Select the reasons why some cattle were not vaccinated.</p>
+    <p class="govuk-body">We have a record of which cattle were vaccinated, so you don't need to provide this information.</p>
+
+    <form method="post" action="/vax/v1-8/reasons-for-not-vaccinating" novalidate>
+      {# So unticking everything clears the earlier answer. #}
+      <input type="hidden" name="v18-not-vaccinated-reasons" value="_unchecked">
+
+      <div class="govuk-form-group{% if errorMessage %} govuk-form-group--error{% endif %}">
+        <fieldset class="govuk-fieldset" aria-describedby="v18-not-vaccinated-reasons-hint{% if errorMessage %} v18-not-vaccinated-reasons-error{% endif %}">
+          <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">
+            Why were some cattle not vaccinated?
+          </legend>
+          <div id="v18-not-vaccinated-reasons-hint" class="govuk-hint">Select all that apply</div>
+          {% if errorMessage %}
+            <p id="v18-not-vaccinated-reasons-error" class="govuk-error-message">
+              <span class="govuk-visually-hidden">Error:</span> {{ errorMessage }}
+            </p>
+          {% endif %}
+          <div class="govuk-checkboxes" data-module="govuk-checkboxes">
+            {% for reason in [
+              { value: "slaughter", text: "Intended for slaughter in the near future" },
+              { value: "export", text: "Intended for export" },
+              { value: "germplasm", text: "Intended for germplasm production" },
+              { value: "not-at-location", text: "Animal was not at the location" },
+              { value: "keeper-declined", text: "Keeper declined vaccination" },
+              { value: "clinical-condition", text: "Clinical condition prevents vaccination" },
+              { value: "died", text: "Animal has died" },
+              { value: "not-presented", text: "Animal was not presented" },
+              { value: "no-official-ear-tag", text: "Animal with no official ear tag" }
+            ] %}
+              {% set inputId = "v18-not-vaccinated-reasons" if loop.first else "v18-not-vaccinated-reasons-" + loop.index %}
+              <div class="govuk-checkboxes__item">
+                <input class="govuk-checkboxes__input" id="{{ inputId }}" name="v18-not-vaccinated-reasons" type="checkbox" value="{{ reason.value }}"{% if reason.value in chosen %} checked{% endif %}>
+                <label class="govuk-label govuk-checkboxes__label" for="{{ inputId }}">{{ reason.text }}</label>
+              </div>
+            {% endfor %}
+            <div class="govuk-checkboxes__item">
+              <input class="govuk-checkboxes__input" id="v18-not-vaccinated-reasons-other" name="v18-not-vaccinated-reasons" type="checkbox" value="other"{% if "other" in chosen %} checked{% endif %} data-aria-controls="conditional-v18-not-vaccinated-reasons-other">
+              <label class="govuk-label govuk-checkboxes__label" for="v18-not-vaccinated-reasons-other">Other</label>
+            </div>
+            <div class="govuk-checkboxes__conditional govuk-checkboxes__conditional--hidden" id="conditional-v18-not-vaccinated-reasons-other">
+              <div class="govuk-form-group">
+                <label class="govuk-label govuk-label--s" for="v18-other-reasons">Other reasons for not vaccinating</label>
+                <div id="v18-other-reasons-hint" class="govuk-hint">For example, only pedigree breeds were vaccinated</div>
+                <textarea class="govuk-textarea" id="v18-other-reasons" name="v18-other-reasons" rows="4" aria-describedby="v18-other-reasons-hint">{{ data['v18-other-reasons'] }}</textarea>
+              </div>
+            </div>
+            <div class="govuk-checkboxes__divider">Or</div>
+            <div class="govuk-checkboxes__item">
+              <input class="govuk-checkboxes__input" id="v18-not-vaccinated-reasons-none" name="v18-not-vaccinated-reasons" type="checkbox" value="none"{% if "none" in chosen %} checked{% endif %} data-behaviour="exclusive">
+              <label class="govuk-label govuk-checkboxes__label" for="v18-not-vaccinated-reasons-none">I do not want to provide any reasons</label>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="govuk-button-group">
+        <button type="submit" class="govuk-button" data-module="govuk-button">Continue and save</button>
+        <button type="submit" formaction="/vax/v1-8/reasons-for-not-vaccinating?save-later=1" class="govuk-button govuk-button--secondary" data-module="govuk-button">Save and continue later</button>
+      </div>
+    </form>
+
+    {% include "includes/vax/contact-us-for-help-v1-8.html" %}
+
+  </div>
+</div>
+{% endblock %}

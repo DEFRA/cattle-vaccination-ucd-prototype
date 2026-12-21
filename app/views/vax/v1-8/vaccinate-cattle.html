@@ -1,0 +1,43 @@
+{% extends "layouts/main.html" %}
+
+{# v1-8 screen 1, Guidance (start page): who the service is for and what
+   it does, then on to log in. From v1-7 1-guidance, new wording (Figma
+   node 257:12227). URL /vax/v1-8/vaccinate-cattle. #}
+
+{% block pageTitle %}
+  Vaccinate cattle for bovine TB – GOV.UK
+{% endblock %}
+
+{% block header %}
+  {% set hideMyTasks = true %}
+  {% include "includes/vax/header-v1-8.html" %}
+{% endblock %}
+
+{% block beforeContent %}
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <h1 class="govuk-heading-l">Vaccinate cattle for bovine TB</h1>
+
+    <p class="govuk-body">Use this service to prepare for cattle vaccination visits and report completed vaccinations.</p>
+
+    <h2 class="govuk-heading-m">Who can use this service</h2>
+    <p class="govuk-body">This service is for qualified bovine tuberculosis vaccinators (BTV).</p>
+
+    <h2 class="govuk-heading-m">What you can use this service for</h2>
+    <p class="govuk-body">In this service you can:</p>
+    <ul class="govuk-list govuk-list--bullet">
+      <li>view vaccination work assigned to you</li>
+      <li>prepare a list of cattle to vaccinate before a visit</li>
+      <li>report completed vaccinations</li>
+    </ul>
+
+    {# The log in screen isn't in v1-8 yet: update this link once it is. #}
+    <a href="/vax/v1-8/log-in" role="button" draggable="false" class="govuk-button" data-module="govuk-button">Continue to log in</a>
+
+    {% include "includes/vax/contact-us-for-help-v1-8.html" %}
+  </div>
+</div>
+{% endblock %}

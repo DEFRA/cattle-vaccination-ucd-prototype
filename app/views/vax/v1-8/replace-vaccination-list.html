@@ -1,0 +1,84 @@
+{% extends "layouts/main.html" %}
+
+{# v1-8 – Replace your vaccination list (Figma "Replace list", node
+   993:11187). URL /vax/v1-8/replace-vaccination-list. Opened by "Create
+   new vaccination list" on the vaccination task (screen 4) when a list
+   already exists; before 4a cattle-on-the-farm.
+
+   Only one list at a time, so the vet confirms the current one goes:
+     - Yes: on to cattle-on-the-farm to make the new list
+     - No: back to the vaccination task, the list kept
+     - Save and continue later: the task list
+   Nothing chosen: "Select 'Yes' if you want to replace the existing
+   vaccination list". The route is in routes.js (search for VAX_V18). #}
+
+{% block pageTitle %}
+  {% if errorMessage %}Error: {% endif %}Replace your vaccination list – Manage Bovine TB
+{% endblock %}
+
+{% block header %}
+  {% include "includes/vax/header-v1-8.html" %}
+{% endblock %}
+
+{% block beforeContent %}
+  <a href="/vax/v1-8/vaccination-task" class="govuk-back-link">Back</a>
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+
+    {% if errorMessage %}
+      <div class="govuk-error-summary" data-module="govuk-error-summary">
+        <div role="alert">
+          <h2 class="govuk-error-summary__title">There is a problem</h2>
+          <div class="govuk-error-summary__body">
+            <ul class="govuk-list govuk-error-summary__list">
+              <li><a href="#v18-replace-list">{{ errorMessage }}</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    <span class="govuk-caption-l">Create vaccination list {{ vaxFarm.name }}</span>
+    <h1 class="govuk-heading-l">Replace your vaccination list</h1>
+
+    <p class="govuk-body">You can only have one vaccination list at a time. If you create a new list, the current list will be deleted.</p>
+
+    <form method="post" action="/vax/v1-8/replace-vaccination-list" novalidate>
+
+      <div class="govuk-form-group{% if errorMessage %} govuk-form-group--error{% endif %}">
+        <fieldset class="govuk-fieldset"{% if errorMessage %} aria-describedby="v18-replace-list-error"{% endif %}>
+          <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">
+            Do you want to replace your existing vaccination list?
+          </legend>
+          {% if errorMessage %}
+            <p id="v18-replace-list-error" class="govuk-error-message">
+              <span class="govuk-visually-hidden">Error:</span> {{ errorMessage }}
+            </p>
+          {% endif %}
+          <div class="govuk-radios" data-module="govuk-radios">
+            <div class="govuk-radios__item">
+              <input class="govuk-radios__input" id="v18-replace-list" name="v18-replace-list" type="radio" value="yes">
+              <label class="govuk-label govuk-radios__label" for="v18-replace-list">Yes</label>
+            </div>
+            <div class="govuk-radios__item">
+              <input class="govuk-radios__input" id="v18-replace-list-2" name="v18-replace-list" type="radio" value="no">
+              <label class="govuk-label govuk-radios__label" for="v18-replace-list-2">No</label>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="govuk-button-group">
+        <button type="submit" name="action" value="continue" class="govuk-button" data-module="govuk-button">Continue and save</button>
+        <button type="submit" name="action" value="save-later" class="govuk-button govuk-button--secondary" data-module="govuk-button">Save and continue later</button>
+      </div>
+    </form>
+
+    {% include "includes/vax/contact-us-for-help-v1-8.html" %}
+
+  </div>
+</div>
+{% endblock %}

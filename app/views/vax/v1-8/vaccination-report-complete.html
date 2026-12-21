@@ -1,0 +1,35 @@
+{% extends "layouts/main.html" %}
+
+{# v1-8 screen 12a, vaccination report complete – Figma "Full report -
+   Success screen" (node 483:15228), as v1-7 17-submitted's complete
+   version. URL /vax/v1-8/vaccination-report-complete. Shown after "Submit
+   vaccination details" on check-answers when no cattle on the farm are
+   left to vaccinate: the task has closed itself (routes.js, search for
+   vaccination-report-complete). We have the keeper's email address, so it
+   says the report was emailed. #}
+
+{% block pageTitle %}
+  Vaccination report complete – Manage Bovine TB
+{% endblock %}
+
+{% block header %}
+  {% include "includes/vax/header-v1-8.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+
+    <div class="govuk-panel govuk-panel--confirmation">
+      <h1 class="govuk-panel__title">Vaccination report complete</h1>
+    </div>
+
+    <p class="govuk-body">We’ve emailed the TB vaccination report to the livestock keeper. You can also view it in the CPH task list.</p>
+
+    <a href="/vax/v1-8/vaccination-task" role="button" draggable="false" class="govuk-button govuk-button--secondary" data-module="govuk-button">Return to the task list</a>
+
+    {% include "includes/vax/contact-us-for-help-v1-8.html" %}
+
+  </div>
+</div>
+{% endblock %}

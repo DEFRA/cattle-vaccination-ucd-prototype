@@ -1,0 +1,235 @@
+{% extends "layouts/main.html" %}
+
+{# v1-8 screen 4, Vaccination task (Figma "CPH dashboard") – the task
+   opened from the task list (screen 3). URL /vax/v1-8/vaccination-task. Replaces v1-7 4-cph-task-list. The farm and its details
+   come from the route (routes.js, search for VAX_V18): always Pinecone
+   Grove Farm, task VACTB-104523.
+
+   Two states:
+     - no list yet: Figma "CPH dashboard - 1" (node 954:17859)
+     - a list made: Figma "CPH dashboard - 2" (node 954:17887) – the
+       GOV.UK summary card, tweaked: the title is the date the list was
+       made, with Change and Remove; a row for the list's download and the
+       filters applied, and a row for the report with its status tag.
+   Only one list at a time: making a new one replaces it.
+
+   "Create vaccination list" and the card's Change start the flow that
+   makes the list (cattle-on-the-farm). With a list, "Create new
+   vaccination list" asks first (replace-vaccination-list) – or, if nothing
+   has changed since the list was made, shows "No new vaccination list
+   created" here instead. #}
+
+{% block pageTitle %}
+  Vaccination task number {{ vaxFarm.taskNumber }} – Manage Bovine TB
+{% endblock %}
+
+{% block header %}
+  {% include "includes/vax/header-v1-8.html" %}
+{% endblock %}
+
+{% block beforeContent %}
+  <a href="/vax/v1-8/task-list" class="govuk-back-link">Back</a>
+{% endblock %}
+
+{% block content %}
+<style>
+  .app-nowrap { white-space: nowrap; }
+  /* The status tag sits in the actions column, on the right, as in the
+     design: keep it on one line. */
+  .app-summary-card .govuk-summary-list__actions .govuk-tag { white-space: nowrap; }
+  .app-summary-card .govuk-summary-list__actions { vertical-align: middle; }
+  /* The card title is on two lines, and the actions stretched to match, so
+     the line between Change and Remove was two lines tall. Keep the actions
+     their own height, so the line is as tall as the links (as the GOV.UK
+     component). */
+  .app-summary-card .govuk-summary-card__actions { align-self: flex-start; }
+</style>
+{% set list = vaxList %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+
+    <span class="govuk-caption-l">{{ vaxFarm.name }}</span>
+    <h1 class="govuk-heading-l">TB vaccination task number <span class="app-nowrap">{{ vaxFarm.taskNumber }}</span></h1>
+
+    <h2 class="govuk-heading-m">County Parish Holding (CPH) information</h2>
+    <dl class="govuk-summary-list govuk-summary-list--no-border govuk-!-margin-bottom-7">
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">CPH number</dt>
+        <dd class="govuk-summary-list__value">{{ vaxFarm.cph }}</dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Keeper name</dt>
+        <dd class="govuk-summary-list__value">{{ vaxFarm.keeper }}</dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Contact number</dt>
+        <dd class="govuk-summary-list__value">{{ vaxFarm.phone }}</dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Email address</dt>
+        <dd class="govuk-summary-list__value">{{ vaxFarm.email }}</dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">Address</dt>
+        <dd class="govuk-summary-list__value">{{ vaxFarm.address }}</dd>
+      </div>
+    </dl>
+
+    {# Closed (a complete report, or Close task): only the reports made
+       (Figma 1025:19016). #}
+    {% if not taskClosed %}
+    <h2 class="govuk-heading-m">Prepare for the farm visit</h2>
+    <p class="govuk-body">Before you visit the farm, you need to:</p>
+
+    {% if list %}
+      {# Figma "CPH dashboard - 2" wording. #}
+      <ol class="govuk-list govuk-list--number">
+        <li>Create a vaccination list. This shows how many cattle you need to vaccinate, so you can prepare the right number of vaccine doses.</li>
+        <li>Print the vaccination list.</li>
+        <li>Take the list with you to the farm.</li>
+        <li>Return and report the vaccination status of the cattle.</li>
+      </ol>
+      <p class="govuk-body">You can create a new list to check it includes all cattle. This will replace your current list.</p>
+    {% else %}
+      {# Figma "CPH dashboard - 1" wording. #}
+      <ol class="govuk-list govuk-list--number">
+        <li>Create a vaccination list to find out how many cattle you need to vaccinate and prepare the right number of vaccine doses.</li>
+        <li>Download and print the vaccination list.</li>
+        <li>Take the printed list with you to the farm.</li>
+        <li>After the visit, return to this service to report the vaccination status of the cattle.</li>
+      </ol>
+      <p class="govuk-body">You can create a new list to check it includes all cattle.</p>
+    {% endif %}
+
+    <a href="/vax/v1-8/{{ 'replace-vaccination-list' if list else 'cattle-on-the-farm' }}" role="button" draggable="false" class="govuk-button" data-module="govuk-button">{{ "Create new vaccination list" if list else "Create vaccination list" }}</a>
+
+    {# "Create new vaccination list" when nothing has changed since the list
+       was made: no new list (as v1-7's CPH task list). #}
+    {% if listUpToDate and list %}
+      {# role="alert": GOV.UK Frontend moves the focus to the banner when the
+         page loads, so it's read out and keyboard users start from it. #}
+      <div class="govuk-notification-banner" role="alert" aria-labelledby="list-up-to-date-title" data-module="govuk-notification-banner">
+        <div class="govuk-notification-banner__header">
+          <h2 class="govuk-notification-banner__title" id="list-up-to-date-title">Important</h2>
+        </div>
+        <div class="govuk-notification-banner__content">
+          <p class="govuk-notification-banner__heading">No new vaccination list created</p>
+          <p class="govuk-body">Nothing has changed since {{ list.dateLong }}, so you do not need a new list. If you need to filter the list, use the ‘Change’ option.</p>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if list %}
+      <div class="govuk-summary-card app-summary-card" id="vaccination-list">
+        <div class="govuk-summary-card__title-wrapper">
+          <h2 class="govuk-summary-card__title">Vaccination list created on<br>{{ list.dateLong }}</h2>
+          <ul class="govuk-summary-card__actions">
+            <li class="govuk-summary-card__action">
+              <a class="govuk-link" href="/vax/v1-8/cattle-on-the-farm">Change<span class="govuk-visually-hidden"> vaccination list created on {{ list.dateLong }}</span></a>
+            </li>
+            <li class="govuk-summary-card__action">
+              <form method="post" action="/vax/v1-8/remove-vaccination-list" novalidate class="govuk-!-display-inline">
+                <button type="submit" class="govuk-link app-link-button">Remove<span class="govuk-visually-hidden"> vaccination list created on {{ list.dateLong }}</span></button>
+              </form>
+            </li>
+          </ul>
+        </div>
+        <div class="govuk-summary-card__content">
+          <dl class="govuk-summary-list">
+            <div class="govuk-summary-list__row govuk-summary-list__row--no-actions">
+              <dt class="govuk-summary-list__key">Download list of cattle</dt>
+              <dd class="govuk-summary-list__value">
+                <p class="govuk-body"><a class="govuk-link" href="/vax/vaccination-listv5?cph={{ vaxFarm.cph }}" target="_blank" rel="noopener noreferrer">Bovine TB vaccination list_{{ vaxFarm.cph }}_{{ list.date }} (opens in new tab)</a></p>
+                <p class="govuk-body govuk-!-margin-bottom-0">Filters applied to the list: {{ list.filters or "None" }}</p>
+              </dd>
+            </div>
+            <div class="govuk-summary-list__row">
+              <dt class="govuk-summary-list__key">Report status</dt>
+              <dd class="govuk-summary-list__value">
+                <a class="govuk-link govuk-!-font-weight-bold" href="/vax/v1-8/vaccination-date" aria-describedby="report-status">Start vaccination report</a>
+              </dd>
+              <dd class="govuk-summary-list__actions">
+                {% if reportStarted %}
+                  <strong class="govuk-tag govuk-tag--green" id="report-status">In progress</strong>
+                {% else %}
+                  <strong class="govuk-tag govuk-tag--light-blue" id="report-status">To do</strong>
+                {% endif %}
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    {% endif %}
+    {% endif %}
+
+    {# Each list reported on, newest first, with its vaccinated cattle report
+       (Figma 674:5092; under a new list, 658:14669). The hint only on the
+       latest, while cattle on the farm are still eligible to vaccinate. #}
+    {# Closed: the reports under their own heading, so each card's title
+       is a level below it. #}
+    {% if taskClosed and reports | length %}
+      <h2 class="govuk-heading-m">Vaccination report</h2>
+    {% endif %}
+    {% set cardHeading = 'h3' if taskClosed else 'h2' %}
+    {% for report in reports %}
+      <div class="govuk-summary-card app-summary-card">
+        <div class="govuk-summary-card__title-wrapper">
+          <{{ cardHeading }} class="govuk-summary-card__title">Vaccination list created on<br>{{ report.listDateLong }}</{{ cardHeading }}>
+        </div>
+        <div class="govuk-summary-card__content">
+          <dl class="govuk-summary-list">
+            <div class="govuk-summary-list__row govuk-summary-list__row--no-actions">
+              <dt class="govuk-summary-list__key">Vaccination report</dt>
+              <dd class="govuk-summary-list__value">
+                <p class="govuk-body{% if not (eligibleNow and loop.first and not taskClosed) %} govuk-!-margin-bottom-0{% endif %}"><a class="govuk-link" href="/vax/vaxreport_v2?v18={{ report.number }}" target="_blank" rel="noopener noreferrer">Vaccinated cattle report {{ vaxFarm.cph }} {{ report.reportDateLong }} (opens in new tab)</a></p>
+                {% if eligibleNow and loop.first and not taskClosed %}
+                  <p class="govuk-hint govuk-!-margin-bottom-0">Some cattle are still eligible to vaccinate. Create a new vaccination list to see how many.</p>
+                {% endif %}
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    {% endfor %}
+
+    {# Once a report has been made, until the task is closed. #}
+    {% if reports | length and not taskClosed %}
+      <h2 class="govuk-heading-m govuk-!-margin-top-8">Close task</h2>
+      <p class="govuk-body">You can close this task if there is no need to return to the farm to vaccinate the remaining cattle.</p>
+      <p class="govuk-body">If another visit to the farm is needed after this task is closed, an APHA administrator can create a TB vaccination task.</p>
+      {# With a list not reported on, close-task asks first. #}
+      <form method="post" action="/vax/v1-8/close-task" novalidate>
+        <input type="hidden" name="from" value="task">
+        <button type="submit" class="govuk-button govuk-button--secondary" data-module="govuk-button">Close task</button>
+      </form>
+    {% endif %}
+
+    {% include "includes/vax/contact-us-for-help-v1-8.html" %}
+
+  </div>
+</div>
+
+<style>
+  /* Remove is a button (it changes data) styled as the card's other link. */
+  .app-link-button {
+    /* GOV.UK sets the card's font on its links, not on the list item, so
+       set it here rather than inherit it. */
+    font-family: "GDS Transport", arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-size: inherit;
+    line-height: inherit;
+    font-weight: 700;
+    color: #1d70b8;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-thickness: max(1px, .0625rem);
+    text-underline-offset: .1578em;
+  }
+  .app-link-button:hover { color: #003078; text-decoration-thickness: max(3px, .1875rem); }
+  .app-link-button:focus { color: #0b0c0c; }
+</style>
+{% endblock %}

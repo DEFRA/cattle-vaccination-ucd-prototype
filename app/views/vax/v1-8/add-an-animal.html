@@ -1,0 +1,257 @@
+{% extends "layouts/main.html" %}
+
+{# v1-8 screen 10a, add the cattle that were not on the vaccination list –
+   copied from v1-7 13-enter-unexpected-cattle (Figma "Add an animal",
+   node 739:15244, MoJ Frontend "Add another"). URL
+   /vax/v1-8/add-an-animal. After Yes on cattle-not-on-list.
+   "Comment" is "note" in v1-8.
+
+   Search looks the ear tag up without leaving the page
+   (/vax/v1-8/look-up-tag): a tag on this farm's vaccination list, or
+   found on another farm in the prototype, shows its details (one ticked
+   as vaccinated on select-vaccinated-cattle also checks "Yes"; one on the
+   list gets an "Important" banner saying so), "Was this animal vaccinated?" (Yes / No only, no
+   reasons in v1-8) and the optional note. Sent as
+   v18-animal-items[n][tag], [vaccinated] and [note]; checked and saved as data['v18-unexpected'] by the
+   route (routes.js, search for VAX_V18_ADD_ANIMAL). #}
+
+{% block pageTitle %}
+  {% if errorList | length %}Error: {% endif %}Add an animal – Manage Bovine TB
+{% endblock %}
+
+{% block header %}
+  {% include "includes/vax/header-v1-8.html" %}
+{% endblock %}
+
+{% block beforeContent %}
+  <a href="{{ checkBackHref or '/vax/v1-8/cattle-not-on-list' }}" class="govuk-back-link">Back</a>
+{% endblock %}
+
+{% block content %}
+<style>
+  /* The design puts "Remove animal N" under the animal, not MoJ's top right. */
+  .app-animal.moj-add-another__item { margin-top: 0; }
+  /* relative, not static: a GOV.UK button's invisible click area
+     (::before) is sized to its nearest positioned parent, so static
+     made the whole animal click "Remove". */
+  .app-animal .moj-add-another__remove-button { position: relative; top: auto; right: auto; float: none; }
+  .app-animal .moj-add-another__title { float: none; padding: 0; }
+  .app-animal .app-animal__hr { margin: 0 0 30px; }
+  .app-animal__search { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; margin-bottom: 30px; }
+  .app-animal__search .govuk-form-group { margin-bottom: 0; }
+  /* The button is 38px plus a 2px shadow, the box 40px: lift it 2px so
+     their tops and bottoms line up. */
+  .app-animal__search .govuk-button { margin-bottom: 2px; }
+  .app-animal [hidden] { display: none; }
+</style>
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+
+    {% if errorList | length %}
+      <div class="govuk-error-summary" data-module="govuk-error-summary">
+        <div role="alert">
+          <h2 class="govuk-error-summary__title">There is a problem</h2>
+          <div class="govuk-error-summary__body">
+            <ul class="govuk-list govuk-error-summary__list">
+              {% for e in errorList %}<li><a href="#{{ e.href }}">{{ e.text }}</a></li>{% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    <div data-module="moj-add-another">
+      <span class="govuk-caption-l">Report TB vaccination for {{ farm }}</span>
+      <h1 class="govuk-heading-l moj-add-another__heading" tabindex="-1">Add the cattle that were not on the vaccination list</h1>
+
+      <form action="/vax/v1-8/add-an-animal" method="post" novalidate id="animal-form">
+
+        {% for animal in animals %}
+          {% set i = loop.index0 %}
+          {% set n = loop.index %}
+          <fieldset class="govuk-fieldset moj-add-another__item app-animal">
+            <legend class="govuk-fieldset__legend govuk-fieldset__legend--m moj-add-another__title js-animal-title">Animal {{ n }}{% if animals | length > 1 %} of {{ animals | length }}{% endif %}</legend>
+
+            <div class="app-animal__search">
+              <div class="govuk-form-group{% if animal.errors.tag %} govuk-form-group--error{% endif %} js-animal-tag-group">
+                <label class="govuk-label govuk-label--s" for="v18-animal-items-{{ i }}-tag">Search for an animal</label>
+                <div class="govuk-hint">Enter the official ear tag number</div>
+                <p class="govuk-error-message js-animal-tag-error"{% if not animal.errors.tag %} hidden{% endif %}><span class="govuk-visually-hidden">Error:</span> {{ animal.errors.tag or 'You must enter a valid ear tag number' }}</p>
+                <input class="govuk-input govuk-input--width-20 js-animal-tag{% if animal.errors.tag %} govuk-input--error{% endif %}" id="v18-animal-items-{{ i }}-tag" name="v18-animal-items[{{ i }}][tag]" data-name="v18-animal-items[%index%][tag]" data-id="v18-animal-items-%index%-tag" type="text" spellcheck="false" autocomplete="off" value="{{ animal.tag }}">
+              </div>
+              <button type="submit" name="action" value="search-{{ i }}" class="govuk-button js-animal-search" data-module="govuk-button">Search</button>
+            </div>
+
+            <div class="js-animal-more"{% if not animal.found %} hidden{% endif %}>
+              {# Found on this farm's vaccination list: say so (GOV.UK
+                 "important" notification banner). In a live region, so it
+                 is read out when a search shows it. #}
+              <div aria-live="polite">
+                <div class="govuk-notification-banner js-animal-onlist" role="region" aria-labelledby="v18-animal-onlist-title-{{ i }}" data-module="govuk-notification-banner"{% if not animal.found.onList %} hidden{% endif %}>
+                  <div class="govuk-notification-banner__header">
+                    <h3 class="govuk-notification-banner__title js-animal-onlist-title" id="v18-animal-onlist-title-{{ i }}">Important</h3>
+                  </div>
+                  <div class="govuk-notification-banner__content">
+                    <p class="govuk-notification-banner__heading">This animal is already on the vaccination list</p>
+                    <p class="govuk-body">Any changes you make here will update what you have already reported for it.</p>
+                  </div>
+                </div>
+              </div>
+              <h3 class="govuk-heading-s govuk-!-margin-bottom-2">Animal details</h3>
+              <dl class="govuk-summary-list govuk-summary-list--no-border govuk-!-margin-bottom-0">
+                <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Date of birth</dt><dd class="govuk-summary-list__value js-animal-dob">{{ animal.found.dob }}</dd></div>
+                <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Sex</dt><dd class="govuk-summary-list__value js-animal-sex">{{ animal.found.sex }}</dd></div>
+                <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Breed</dt><dd class="govuk-summary-list__value js-animal-breed">{{ animal.found.breed }}</dd></div>
+                <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Last vaccination date</dt><dd class="govuk-summary-list__value js-animal-lastvax">{{ animal.found.lastVaccinated }}</dd></div>
+              </dl>
+
+              <div class="govuk-form-group govuk-!-margin-top-6{% if animal.errors.vaccinated %} govuk-form-group--error{% endif %} js-animal-vaccinated-group">
+                <fieldset class="govuk-fieldset">
+                  <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">Was this animal vaccinated?</legend>
+                  {% if animal.errors.vaccinated %}
+                    <p class="govuk-error-message js-animal-error"><span class="govuk-visually-hidden">Error:</span> {{ animal.errors.vaccinated }}</p>
+                  {% endif %}
+                  <div class="govuk-radios">
+                    <div class="govuk-radios__item">
+                      <input class="govuk-radios__input js-animal-vaccinated" id="v18-animal-items-{{ i }}-vaccinated" name="v18-animal-items[{{ i }}][vaccinated]" data-name="v18-animal-items[%index%][vaccinated]" data-id="v18-animal-items-%index%-vaccinated" type="radio" value="yes"{% if animal.vaccinated == 'yes' %} checked{% endif %}>
+                      <label class="govuk-label govuk-radios__label" for="v18-animal-items-{{ i }}-vaccinated">Yes</label>
+                    </div>
+                    <div class="govuk-radios__item">
+                      <input class="govuk-radios__input js-animal-vaccinated" id="v18-animal-items-{{ i }}-vaccinated-no" name="v18-animal-items[{{ i }}][vaccinated]" data-name="v18-animal-items[%index%][vaccinated]" data-id="v18-animal-items-%index%-vaccinated-no" type="radio" value="no"{% if animal.vaccinated == 'no' %} checked{% endif %}>
+                      <label class="govuk-label govuk-radios__label" for="v18-animal-items-{{ i }}-vaccinated-no">No</label>
+                    </div>
+                  </div>
+                </fieldset>
+              </div>
+
+              <div class="govuk-form-group">
+                <label class="govuk-label govuk-label--s" for="v18-animal-items-{{ i }}-note">Enter a note for this animal (optional)</label>
+                <div class="govuk-hint js-animal-note-hint" id="v18-animal-items-{{ i }}-note-hint">For example, if the animal had a partial dose.</div>
+                <textarea class="govuk-textarea" id="v18-animal-items-{{ i }}-note" name="v18-animal-items[{{ i }}][note]" data-name="v18-animal-items[%index%][note]" data-id="v18-animal-items-%index%-note" aria-describedby="v18-animal-items-{{ i }}-note-hint" rows="4">{{ animal.note }}</textarea>
+              </div>
+            </div>
+
+            {% if animals | length > 1 %}
+              <button type="button" class="govuk-button govuk-button--secondary moj-add-another__remove-button">Remove animal {{ n }}</button>
+            {% endif %}
+            <hr class="govuk-section-break govuk-section-break--visible app-animal__hr js-animal-hr"{% if animals | length < 2 %} hidden{% endif %}>
+          </fieldset>
+        {% endfor %}
+
+        <div class="moj-button-action">
+          <button type="submit" name="action" value="add" class="govuk-button govuk-button--secondary moj-add-another__add-button govuk-!-margin-bottom-4" data-module="govuk-button">Add another animal</button>
+        </div>
+
+        <div class="govuk-button-group govuk-!-margin-top-6">
+          <button type="submit" name="action" value="continue" class="govuk-button" data-module="govuk-button">Continue and save</button>
+          <button type="submit" name="action" value="save-later" class="govuk-button govuk-button--secondary" data-module="govuk-button">Save and continue later</button>
+        </div>
+      </form>
+    </div>
+
+    {% include "includes/vax/contact-us-for-help-v1-8.html" %}
+
+  </div>
+</div>
+
+<script>
+  ;(function () {
+    var form = document.getElementById('animal-form')
+    if (!form || !window.fetch) return
+
+    function show (el, on) { if (el) el.hidden = !on }
+    function each (list, fn) { Array.prototype.forEach.call(list, fn) }
+
+    // The tag's error message on or off.
+    function tagError (item, on) {
+      item.querySelector('.js-animal-tag-group').classList.toggle('govuk-form-group--error', on)
+      item.querySelector('.js-animal-tag').classList.toggle('govuk-input--error', on)
+      show(item.querySelector('.js-animal-tag-error'), on)
+    }
+
+    // Look the tag up; found: its details and the questions about it.
+    function search (item) {
+      var tag = item.querySelector('.js-animal-tag').value
+      return fetch('/vax/v1-8/look-up-tag?tag=' + encodeURIComponent(tag), { headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.json() })
+        .then(function (animal) {
+          tagError(item, !animal.found)
+          if (animal.found) {
+            item.querySelector('.js-animal-dob').textContent = animal.dob
+            item.querySelector('.js-animal-sex').textContent = animal.sex
+            item.querySelector('.js-animal-breed').textContent = animal.breed
+            item.querySelector('.js-animal-lastvax').textContent = animal.lastVaccinated
+            // Ticked as vaccinated on the select screen: "Yes" carries over
+            // (unless Yes or No is already chosen).
+            var yes = item.querySelector('.js-animal-vaccinated[value="yes"]')
+            var chosen = item.querySelector('.js-animal-vaccinated:checked')
+            if (animal.vaccinated === 'yes' && !chosen) yes.checked = true
+          }
+          show(item.querySelector('.js-animal-onlist'), animal.found && animal.onList)
+          show(item.querySelector('.js-animal-more'), animal.found)
+          if (!animal.found) item.querySelector('.js-animal-tag').focus()
+        })
+    }
+
+    // Wire one animal up. A copy of the first one also loses its details,
+    // questions and errors.
+    function setUp (item, fresh) {
+      if (fresh) {
+        tagError(item, false)
+        show(item.querySelector('.js-animal-more'), false)
+        show(item.querySelector('.js-animal-onlist'), false)
+        each(item.querySelectorAll('.js-animal-error'), function (e) { e.parentNode.removeChild(e) })
+        each(item.querySelectorAll('.govuk-form-group--error'), function (g) { g.classList.remove('govuk-form-group--error') })
+      }
+    }
+
+    // After every add or remove: headings, Remove buttons and lines.
+    function renumber () {
+      var items = form.querySelectorAll('.moj-add-another__item')
+      var many = items.length > 1
+      each(items, function (item, i) {
+        item.querySelector('.js-animal-title').textContent = 'Animal ' + (i + 1) + (many ? ' of ' + items.length : '')
+        // The banner's label follows its animal's number.
+        item.querySelector('.js-animal-onlist-title').id = 'v18-animal-onlist-title-' + i
+        item.querySelector('.js-animal-onlist').setAttribute('aria-labelledby', 'v18-animal-onlist-title-' + i)
+        var remove = item.querySelector('.moj-add-another__remove-button')
+        if (remove) remove.textContent = 'Remove animal ' + (i + 1)
+        var hr = item.querySelector('.js-animal-hr')
+        show(hr, many)
+        if (remove && hr && remove.nextElementSibling !== hr) item.insertBefore(remove, hr)
+        // The note's hint follows its box's new number.
+        var note = item.querySelector('textarea')
+        var hint = item.querySelector('.js-animal-note-hint')
+        if (note && hint) { hint.id = note.id + '-hint'; note.setAttribute('aria-describedby', hint.id) }
+      })
+    }
+
+    // One listener for every animal, copies included.
+    form.addEventListener('click', function (event) {
+      var button = event.target.closest('.js-animal-search')
+      if (!button) return
+      event.preventDefault()
+      search(button.closest('.moj-add-another__item'))
+    })
+    form.addEventListener('keydown', function (event) {
+      // Enter in a tag box searches, rather than sending the form.
+      if (event.key === 'Enter' && event.target.classList.contains('js-animal-tag')) {
+        event.preventDefault()
+        search(event.target.closest('.moj-add-another__item'))
+      }
+    })
+
+    each(form.querySelectorAll('.moj-add-another__item'), function (item) { setUp(item, false) })
+
+    // MoJ adds and removes animals in the form: set new ones up, renumber.
+    new MutationObserver(function (changes) {
+      changes.forEach(function (change) {
+        each(change.addedNodes, function (node) {
+          if (node.classList && node.classList.contains('moj-add-another__item')) setUp(node, true)
+        })
+      })
+      renumber()
+    }).observe(form, { childList: true })
+  })()
+</script>
+{% endblock %}
