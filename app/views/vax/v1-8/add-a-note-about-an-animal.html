@@ -226,7 +226,9 @@
           inputValue: function (animal) { return animal ? animal.tag : '' },
           suggestion: function (animal) {
             if (typeof animal === 'string') return animal
-            return animal.prefix + '<strong>' + animal.last4 + '</strong>'
+            // The row and page, as on select vaccinated cattle: they are
+            // still looking at the printed list.
+            return animal.prefix + '<strong>' + animal.last4 + '</strong> – row ' + animal.number + ', page ' + animal.listPage
           }
         },
         onConfirm: function (animal) {

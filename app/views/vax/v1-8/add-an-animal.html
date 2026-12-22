@@ -76,7 +76,7 @@
               <div class="govuk-form-group{% if animal.errors.tag %} govuk-form-group--error{% endif %} js-animal-tag-group">
                 <label class="govuk-label govuk-label--s" for="v18-animal-items-{{ i }}-tag">Search for an animal</label>
                 <div class="govuk-hint">Enter the official ear tag number</div>
-                <p class="govuk-error-message js-animal-tag-error"{% if not animal.errors.tag %} hidden{% endif %}><span class="govuk-visually-hidden">Error:</span> {{ animal.errors.tag or 'You must enter a valid ear tag number' }}</p>
+                <p class="govuk-error-message js-animal-tag-error"{% if not animal.errors.tag %} hidden{% endif %}><span class="govuk-visually-hidden">Error:</span> {{ animal.errors.tag or 'Enter a valid ear tag number' }}</p>
                 <input class="govuk-input govuk-input--width-20 js-animal-tag{% if animal.errors.tag %} govuk-input--error{% endif %}" id="v18-animal-items-{{ i }}-tag" name="v18-animal-items[{{ i }}][tag]" data-name="v18-animal-items[%index%][tag]" data-id="v18-animal-items-%index%-tag" type="text" spellcheck="false" autocomplete="off" value="{{ animal.tag }}">
               </div>
               <button type="submit" name="action" value="search-{{ i }}" class="govuk-button js-animal-search" data-module="govuk-button">Search</button>
@@ -163,7 +163,9 @@
     function each (list, fn) { Array.prototype.forEach.call(list, fn) }
 
     // The tag's error message on or off.
-    function tagError (item, on) {
+    function tagError (item, on, text) {
+      var message = item.querySelector('.js-animal-tag-error')
+      if (on && text) message.innerHTML = '<span class="govuk-visually-hidden">Error:</span> ' + text.replace(/</g, '&lt;')
       item.querySelector('.js-animal-tag-group').classList.toggle('govuk-form-group--error', on)
       item.querySelector('.js-animal-tag').classList.toggle('govuk-input--error', on)
       show(item.querySelector('.js-animal-tag-error'), on)
@@ -175,7 +177,7 @@
       return fetch('/vax/v1-8/look-up-tag?tag=' + encodeURIComponent(tag), { headers: { Accept: 'application/json' } })
         .then(function (r) { return r.json() })
         .then(function (animal) {
-          tagError(item, !animal.found)
+          tagError(item, !animal.found, animal.error)
           if (animal.found) {
             item.querySelector('.js-animal-dob').textContent = animal.dob
             item.querySelector('.js-animal-sex').textContent = animal.sex

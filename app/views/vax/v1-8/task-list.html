@@ -32,7 +32,7 @@
     booking: '7 December 2026',
     due: '16 December 2026',
     status: 'In progress' if pineconeStarted else 'To do',
-    tagClass: 'govuk-tag--green' if pineconeStarted else 'govuk-tag--blue'
+    tagClass: 'govuk-tag--yellow' if pineconeStarted else 'govuk-tag--blue'
   },
   {
     farm: 'Hill farm',
@@ -74,11 +74,11 @@
     {% for task in ordered %}
       <div class="govuk-summary-card">
         <div class="govuk-summary-card__title-wrapper">
-          <h2 class="govuk-summary-card__title">{{ task.farm }}<br>TB task number {{ task.taskNumber }}</h2>
+          <h2 class="govuk-summary-card__title">{{ task.farm }} - task number {{ task.taskNumber }}</h2>
           <ul class="govuk-summary-card__actions">
             <li class="govuk-summary-card__action">
               {# Both tasks open the CPH dashboard (Pinecone Grove's). #}
-              <a class="govuk-link" href="/vax/v1-8/vaccination-task">{{ task.action }}<span class="govuk-visually-hidden"> ({{ task.farm }}, TB task number {{ task.taskNumber }})</span></a>
+              <a class="govuk-link" href="/vax/v1-8/vaccination-task">{{ task.action }}<span class="govuk-visually-hidden"> ({{ task.farm }}, task number {{ task.taskNumber }})</span></a>
             </li>
           </ul>
         </div>
@@ -93,12 +93,12 @@
               <dd class="govuk-summary-list__value">{{ task.cph }}</dd>
             </div>
             <div class="govuk-summary-list__row">
-              <dt class="govuk-summary-list__key">Post code</dt>
+              <dt class="govuk-summary-list__key">Postcode</dt>
               <dd class="govuk-summary-list__value">{{ task.postcode }}</dd>
             </div>
             {% if task.complete %}
             <div class="govuk-summary-list__row">
-              <dt class="govuk-summary-list__key">Complete date</dt>
+              <dt class="govuk-summary-list__key">Closed date</dt>
               <dd class="govuk-summary-list__value">{{ task.completeOn }}</dd>
             </div>
             {% else %}
@@ -107,17 +107,17 @@
               <dd class="govuk-summary-list__value">{{ task.created }}</dd>
             </div>
             <div class="govuk-summary-list__row">
-              <dt class="govuk-summary-list__key">Booking date</dt>
+              <dt class="govuk-summary-list__key">Visit date</dt>
               <dd class="govuk-summary-list__value">{{ task.booking }}</dd>
             </div>
-            {% endif %}
-            <!-- <div class="govuk-summary-list__row">
+            <div class="govuk-summary-list__row">
               <dt class="govuk-summary-list__key">Due date</dt>
               <dd class="govuk-summary-list__value">{{ task.due }}</dd>
-            </div> -->
+            </div>
+            {% endif %}
             <div class="govuk-summary-list__row">
               <dt class="govuk-summary-list__key">Status</dt>
-              <dd class="govuk-summary-list__value">{% if task.complete %}Complete{% else %}<strong class="govuk-tag {{ task.tagClass }}">{{ task.status }}</strong>{% endif %}</dd>
+              <dd class="govuk-summary-list__value">{% if task.complete %}<strong class="govuk-tag govuk-tag--grey">Closed</strong>{% else %}<strong class="govuk-tag {{ task.tagClass }}">{{ task.status }}</strong>{% endif %}</dd>
             </div>
           </dl>
         </div>

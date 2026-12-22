@@ -49,8 +49,7 @@
     <span class="govuk-caption-l">Report TB vaccination for {{ vaxFarm.name }}</span>
     <h1 class="govuk-heading-l">Reasons for not vaccinating cattle</h1>
 
-    <p class="govuk-body">Select the reasons why some cattle were not vaccinated.</p>
-    <p class="govuk-body">We have a record of which cattle were vaccinated, so you don't need to provide this information.</p>
+    <p class="govuk-body">Tell us why some eligible cattle on the farm were not vaccinated. This helps us understand how the TB vaccination service is used.</p>
 
     <form method="post" action="/vax/v1-8/reasons-for-not-vaccinating" novalidate>
       {# So unticking everything clears the earlier answer. #}
@@ -59,7 +58,7 @@
       <div class="govuk-form-group{% if errorMessage %} govuk-form-group--error{% endif %}">
         <fieldset class="govuk-fieldset" aria-describedby="v18-not-vaccinated-reasons-hint{% if errorMessage %} v18-not-vaccinated-reasons-error{% endif %}">
           <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">
-            Why were some cattle not vaccinated?
+            Why were some eligible cattle not vaccinated?
           </legend>
           <div id="v18-not-vaccinated-reasons-hint" class="govuk-hint">Select all that apply</div>
           {% if errorMessage %}
@@ -69,15 +68,10 @@
           {% endif %}
           <div class="govuk-checkboxes" data-module="govuk-checkboxes">
             {% for reason in [
-              { value: "slaughter", text: "Intended for slaughter in the near future" },
-              { value: "export", text: "Intended for export" },
-              { value: "germplasm", text: "Intended for germplasm production" },
-              { value: "not-at-location", text: "Animal was not at the location" },
-              { value: "keeper-declined", text: "Keeper declined vaccination" },
-              { value: "clinical-condition", text: "Clinical condition prevents vaccination" },
-              { value: "died", text: "Animal has died" },
-              { value: "not-presented", text: "Animal was not presented" },
-              { value: "no-official-ear-tag", text: "Animal with no official ear tag" }
+              { value: "slaughter", text: "Cattle intended for slaughter in the near future" },
+              { value: "keeper-discretion", text: "Keeper’s discretion" },
+              { value: "no-official-ear-tag", text: "Cattle with no official ear tag" },
+              { value: "export-germplasm", text: "Cattle intended for export or germplasm production" }
             ] %}
               {% set inputId = "v18-not-vaccinated-reasons" if loop.first else "v18-not-vaccinated-reasons-" + loop.index %}
               <div class="govuk-checkboxes__item">
@@ -92,7 +86,7 @@
             <div class="govuk-checkboxes__conditional govuk-checkboxes__conditional--hidden" id="conditional-v18-not-vaccinated-reasons-other">
               <div class="govuk-form-group">
                 <label class="govuk-label govuk-label--s" for="v18-other-reasons">Other reasons for not vaccinating</label>
-                <div id="v18-other-reasons-hint" class="govuk-hint">For example, only pedigree breeds were vaccinated</div>
+                <div id="v18-other-reasons-hint" class="govuk-hint">For example, only pedigree breeds or breeding stock were vaccinated</div>
                 <textarea class="govuk-textarea" id="v18-other-reasons" name="v18-other-reasons" rows="4" aria-describedby="v18-other-reasons-hint">{{ data['v18-other-reasons'] }}</textarea>
               </div>
             </div>

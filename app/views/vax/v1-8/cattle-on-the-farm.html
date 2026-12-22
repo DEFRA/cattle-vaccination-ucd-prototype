@@ -17,7 +17,10 @@
    months), on that box, with its reveal left open.
    Continue makes the list and goes to vaccination-list (success). #}
 
-{% set chosen = data['v18-list-cattle'] or [] %}
+{# Replacing the list (?new=1): no filters chosen to start with. #}
+{% set chosen = [] if freshList else (data['v18-list-cattle'] or []) %}
+{% set olderYears = '' if freshList else data['v18-list-older-years'] %}
+{% set youngerMonths = '' if freshList else data['v18-list-younger-months'] %}
 
 {% block pageTitle %}
   {% if errorList %}Error: {% endif %}Cattle on the farm – Manage Bovine TB
@@ -63,7 +66,7 @@
         .app-herd-totals .govuk-summary-list__key { width: 50%; }
       }
     </style>
-    <dl class="govuk-summary-list govuk-summary-list--no-border app-herd-totals govuk-!-margin-bottom-7">
+    <dl class="govuk-summary-list govuk-summary-list--no-border app-herd-totals govuk-!-margin-bottom-6">
       <div class="govuk-summary-list__row">
         <dt class="govuk-summary-list__key">Total cattle on the farm</dt>
         <dd class="govuk-summary-list__value">{{ herdTotals.onFarm }}</dd>
@@ -77,6 +80,19 @@
         <dd class="govuk-summary-list__value">{{ herdTotals.herdType }}</dd>
       </div>
     </dl>
+
+    <details class="govuk-details govuk-!-margin-bottom-7">
+      <summary class="govuk-details__summary">
+        <span class="govuk-details__summary-text">Which cattle are eligible?</span>
+      </summary>
+      <div class="govuk-details__text">
+        <p class="govuk-body">Cattle are eligible for vaccination if they are more than 21 days old and:</p>
+        <ul class="govuk-list govuk-list--bullet">
+          <li>have never been vaccinated, or</li>
+          <li>were last vaccinated more than 12 months ago</li>
+        </ul>
+      </div>
+    </details>
 
     <form method="post" action="/vax/v1-8/cattle-on-the-farm" novalidate>
       {# So unticking everything clears the earlier answer. #}
@@ -104,7 +120,7 @@
             </div>
             <div class="govuk-checkboxes__item">
               <input class="govuk-checkboxes__input" id="v18-list-cattle-3" name="v18-list-cattle" type="checkbox" value="older"{% if "older" in chosen %} checked{% endif %} data-aria-controls="conditional-v18-list-older">
-              <label class="govuk-label govuk-checkboxes__label" for="v18-list-cattle-3">Cattle older</label>
+              <label class="govuk-label govuk-checkboxes__label" for="v18-list-cattle-3">Older cattle</label>
             </div>
             <div class="govuk-checkboxes__conditional govuk-checkboxes__conditional--hidden" id="conditional-v18-list-older">
               <div class="govuk-form-group{% if errors.years %} govuk-form-group--error{% endif %}">
@@ -114,12 +130,12 @@
                     <span class="govuk-visually-hidden">Error:</span> {{ errors.years }}
                   </p>
                 {% endif %}
-                <input class="govuk-input govuk-input--width-10{% if errors.years %} govuk-input--error{% endif %}"{% if errors.years %} aria-describedby="v18-list-older-years-error"{% endif %} id="v18-list-older-years" name="v18-list-older-years" type="text" inputmode="numeric" spellcheck="false" value="{{ data['v18-list-older-years'] }}">
+                <input class="govuk-input govuk-input--width-10{% if errors.years %} govuk-input--error{% endif %}"{% if errors.years %} aria-describedby="v18-list-older-years-error"{% endif %} id="v18-list-older-years" name="v18-list-older-years" type="text" inputmode="numeric" spellcheck="false" value="{{ olderYears }}">
               </div>
             </div>
             <div class="govuk-checkboxes__item">
               <input class="govuk-checkboxes__input" id="v18-list-cattle-4" name="v18-list-cattle" type="checkbox" value="younger"{% if "younger" in chosen %} checked{% endif %} data-aria-controls="conditional-v18-list-younger">
-              <label class="govuk-label govuk-checkboxes__label" for="v18-list-cattle-4">Cattle younger</label>
+              <label class="govuk-label govuk-checkboxes__label" for="v18-list-cattle-4">Younger cattle</label>
             </div>
             <div class="govuk-checkboxes__conditional govuk-checkboxes__conditional--hidden" id="conditional-v18-list-younger">
               <div class="govuk-form-group{% if errors.months %} govuk-form-group--error{% endif %}">
@@ -129,7 +145,7 @@
                     <span class="govuk-visually-hidden">Error:</span> {{ errors.months }}
                   </p>
                 {% endif %}
-                <input class="govuk-input govuk-input--width-10{% if errors.months %} govuk-input--error{% endif %}"{% if errors.months %} aria-describedby="v18-list-younger-months-error"{% endif %} id="v18-list-younger-months" name="v18-list-younger-months" type="text" inputmode="numeric" spellcheck="false" value="{{ data['v18-list-younger-months'] }}">
+                <input class="govuk-input govuk-input--width-10{% if errors.months %} govuk-input--error{% endif %}"{% if errors.months %} aria-describedby="v18-list-younger-months-error"{% endif %} id="v18-list-younger-months" name="v18-list-younger-months" type="text" inputmode="numeric" spellcheck="false" value="{{ youngerMonths }}">
               </div>
             </div>
             <div class="govuk-checkboxes__divider">Or</div>
@@ -140,19 +156,6 @@
           </div>
         </fieldset>
       </div>
-
-      <details class="govuk-details">
-        <summary class="govuk-details__summary">
-          <span class="govuk-details__summary-text">Which cattle are eligible?</span>
-        </summary>
-        <div class="govuk-details__text">
-          <p class="govuk-body">Cattle are eligible for vaccination if they are more than 21 days old and:</p>
-          <ul class="govuk-list govuk-list--bullet">
-            <li>have never been vaccinated, or</li>
-            <li>were last vaccinated more than 12 months ago</li>
-          </ul>
-        </div>
-      </details>
 
       <div class="govuk-button-group">
         <button type="submit" class="govuk-button" data-module="govuk-button">Continue</button>

@@ -12808,10 +12808,16 @@ router.get('/vax/vaccination-listv5', function (req, res) {
   res.locals.keeperEmail = details.contact ? details.contact.toLowerCase().replace(/\s+/g, '.') + '@example.com' : ''
   // v1-8: the list holds only the cattle chosen on "Cattle on the farm".
   const v18List = req.session.data['v18-vax-list']
-  // …cattle vaccinated in its earlier reports show as vaccinated, and only
-  // tags duplicated on the list itself are marked.
-  const rows = listCph === PINECONE_CPH && v18List ? vaxV18ListRows(req.session.data) : null
-  renderVaxList(req, res, { template: 'vax/vaccination-listv5', firstPageSize: 40, perPage: 40, daysOldNote: true, revaccinationNote: true, monthsAgoNote: true, rows: rows })
+  const filter = listCph === PINECONE_CPH && v18List && v18List.criteria ? vaxV18ListFilter(v18List.criteria) : null
+  // …cattle vaccinated in its earlier reports show as vaccinated. Shared
+  // last 4 digits are marked across the whole herd, not just the list, so
+  // an animal found on the farm that isn't on a filtered list can't be
+  // mistaken for one that is.
+  const rows = listCph === PINECONE_CPH && v18List ? vaxV18HerdRows(req.session.data) : null
+  // The day the v1-8 list was made, in full ("22 December 2026").
+  const madeOn = v18List && v18List.date ? new Date(v18List.date + 'T00:00:00') : null
+  res.locals.v18ListDate = listCph === PINECONE_CPH && madeOn && !isNaN(madeOn) ? VAX_LONG_DATE.format(madeOn) : ''
+  renderVaxList(req, res, { template: 'vax/vaccination-listv5', firstPageSize: 40, perPage: 40, daysOldNote: true, revaccinationNote: true, monthsAgoNote: true, filter: filter, rows: rows })
 })
 
 // Vaccinated cattle report – /vax/vaxreport_v1?report=N: what a submitted
@@ -15031,6 +15037,9 @@ router.get(VAX_V18 + '/vaccination-task', function (req, res, next) {
 // Pinecone Grove's whole herd and the cattle eligible to vaccinate.
 const VAX_V18_LIST_CATTLE = VAX_V18 + '/cattle-on-the-farm'
 router.get(VAX_V18_LIST_CATTLE, function (req, res, next) {
+  // ?new=1 (replacing the list): the choices start empty.
+  res.locals.freshList = (req.query || {}).new === '1'
+  delete req.session.data.new // the kit stores query values too
   const farm = vaxV18Farm()
   res.locals.vaxFarm = farm
   res.locals.herdTotals = {
@@ -15117,6 +15126,9 @@ router.post(VAX_V18_LIST_CATTLE, function (req, res) {
   const data = req.session.data
   const chosen = [].concat(data['v18-list-cattle'] || []).filter(function (v) { return v && v !== '_unchecked' })
   data['v18-list-cattle'] = chosen
+  // An age only counts with its box ticked.
+  if (!chosen.includes('older')) delete data['v18-list-older-years']
+  if (!chosen.includes('younger')) delete data['v18-list-younger-months']
   if (!chosen.length) return res.redirect(VAX_V18_LIST_CATTLE + '?error=cattle')
   // An age box ticked with no age in it.
   const missing = []
@@ -15165,7 +15177,9 @@ router.post(VAX_V18_REPLACE, function (req, res) {
   const answer = data['v18-replace-list']
   delete data['v18-replace-list'] // asked afresh each time
   if ((req.body || {}).action === 'save-later') return res.redirect(VAX_V18 + '/task-list')
-  if (answer === 'yes') return res.redirect(VAX_V18_LIST_CATTLE)
+  // Yes: a new list starts with no filters chosen (?new=1); the old
+  // list's own filters are kept until the new list is made.
+  if (answer === 'yes') return res.redirect(VAX_V18_LIST_CATTLE + '?new=1')
   if (answer === 'no') return res.redirect(VAX_V18 + '/vaccination-task')
   res.redirect(VAX_V18_REPLACE + '?error=1')
 })
@@ -15337,7 +15351,7 @@ router.post(VAX_V18_REASONS, function (req, res) {
   res.redirect(VAX_V18_NOT_ON_LIST)
 })
 
-// 10 – Were there other cattle on the farm that were not on the list?
+// 10 – Were any cattle vaccinated that were not on the vaccination list?
 // (v1-7 12-unexpected-cattle). Back: the reasons if they were asked,
 // otherwise the notes. Yes: add them (10a). No: on – the screens after
 // aren't in v1-8 yet, so the task for now.
@@ -15425,9 +15439,15 @@ function vaxV18SyncTicks (data, animals) {
   })
   data['v18-vaccinated-cattle'] = ticks
 }
+// Add an animal's ear tag error: a full UK ear tag (UK and 12 digits,
+// spaces and the UK optional) that matches no animal, or anything else.
+function vaxV18TagError (tag) {
+  return /^UK\d{12}$/.test(vaxV17Tag(tag)) ? 'We could not find an animal with that ear tag number' : 'Enter a valid ear tag number'
+}
 router.get(VAX_V18 + '/look-up-tag', function (req, res) {
-  const found = vaxV18LookUpTag((req.query || {}).tag, req.session.data)
-  res.json(found ? Object.assign({ found: true }, found) : { found: false })
+  const tag = (req.query || {}).tag
+  const found = vaxV18LookUpTag(tag, req.session.data)
+  res.json(found ? Object.assign({ found: true }, found) : { found: false, error: vaxV18TagError(tag) })
 })
 router.get(VAX_V18_ADD_ANIMAL, function (req, res) {
   const data = req.session.data
@@ -15473,7 +15493,7 @@ router.post(VAX_V18_ADD_ANIMAL, function (req, res) {
   if (searchMatch && animals[Number(searchMatch[1])]) {
     const animal = animals[Number(searchMatch[1])]
     const found = lookUp(animal.tag)
-    if (!found) animal.errors = { tag: 'You must enter a valid ear tag number' }
+    if (!found) animal.errors = { tag: vaxV18TagError(animal.tag) }
     // Ticked as vaccinated on 8: "Yes" carries over.
     else if (found.vaccinated === 'yes' && !animal.vaccinated) animal.vaccinated = 'yes'
     vaxV18SyncTicks(data, animals)
@@ -15493,7 +15513,7 @@ router.post(VAX_V18_ADD_ANIMAL, function (req, res) {
   let ok = true
   animals.forEach(function (animal) {
     let errors = null
-    if (!lookUp(animal.tag)) errors = { tag: 'You must enter a valid ear tag number' }
+    if (!lookUp(animal.tag)) errors = { tag: vaxV18TagError(animal.tag) }
     else if (!animal.vaccinated) errors = { vaccinated: 'Select ‘Yes’ if the animal was vaccinated' }
     if (errors) { animal.errors = errors; ok = false }
   })
@@ -15561,9 +15581,11 @@ router.get(VAX_V18_NOTE, function (req, res) {
     farm: herdData[PINECONE_CPH].farm,
     notes: notes,
     errorList: errorList,
-    noteIndex: rows.map(function (row) {
+    // Each animal's row and page on the printed list (40 a page), as the
+    // search on select vaccinated cattle plays them back.
+    noteIndex: rows.map(function (row, i) {
       const a = byId[row.officialId]
-      return { id: a.id, tag: a.tag, last4: row.earTagParts.last4, prefix: a.tag.slice(0, -4), dob: a.dob, sex: a.sex, breed: a.breed, lastVaccinated: a.lastVaccinated }
+      return { id: a.id, tag: a.tag, last4: row.earTagParts.last4, prefix: a.tag.slice(0, -4), dob: a.dob, sex: a.sex, breed: a.breed, lastVaccinated: a.lastVaccinated, number: i + 1, listPage: Math.floor(i / 40) + 1 }
     })
   })
 })
@@ -15666,15 +15688,10 @@ function vaxV18Check (data) {
 
   // The reasons from 9, in its order; "Other" with its text.
   const reasonText = {
-    slaughter: 'Intended for slaughter in the near future',
-    export: 'Intended for export',
-    germplasm: 'Intended for germplasm production',
-    'not-at-location': 'Animal was not at the location',
-    'keeper-declined': 'Keeper declined vaccination',
-    'clinical-condition': 'Clinical condition prevents vaccination',
-    died: 'Animal has died',
-    'not-presented': 'Animal was not presented',
-    'no-official-ear-tag': 'Animal with no official ear tag',
+    slaughter: 'Cattle intended for slaughter in the near future',
+    'keeper-discretion': 'Keeper’s discretion',
+    'no-official-ear-tag': 'Cattle with no official ear tag',
+    'export-germplasm': 'Cattle intended for export or germplasm production',
     other: 'Other',
     none: 'No reasons given'
   }
