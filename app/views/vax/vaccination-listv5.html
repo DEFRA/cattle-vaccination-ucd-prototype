@@ -144,6 +144,8 @@
       vertical-align: bottom;
     }
     .entry-table .meta-row td:first-child { padding-right: 16px; }
+    /* Space between the vaccination date row and the batch headings. */
+    .entry-table .meta-row--last td { padding-bottom: 4mm; }
     .entry-table { margin: 4px 0 8px; }
     .entry-table th { text-align: left; padding: 4px 6px; line-height: 1.2; }
     .entry-table td { height: 2.1em; border: 1px solid #0b0c0c; }
@@ -225,7 +227,7 @@
     /* Room for one more digit: ear tag numbers will get longer. */
     .col-ear-tag { width: 10.25rem; text-align: left; }
     td.col-ear-tag { font-size: 12pt; }
-    .col-dob     { width: 6rem; text-align: left; font-variant-numeric: tabular-nums; }
+    .col-dob     { width: 7rem; text-align: left; font-variant-numeric: tabular-nums; }
     .col-sex     { width: 3rem; text-align: left; }
     .col-breed   { width: 4rem; text-align: left; }
     .col-notes   { text-align: left; }
@@ -303,6 +305,8 @@
     /* The second batch row sits close under the first. */
     .slip-fields--second { margin-top: 4px; }
     .slip-fields--three { grid-template-columns: 2fr 2fr 1.2fr; }
+    /* A little space between the withhold periods heading and its fields. */
+    .slip-fields--withhold { margin-top: 3mm; }
     .slip__row { margin-top: 6px; }
     .slip-field--full { grid-column: 1 / -1; }
     .slip-field__label { display: block; margin-bottom: 2px; line-height: 1.2; font-size: 11pt; }
@@ -398,7 +402,7 @@
           <td colspan="2"><div class="meta-table__write"><strong>Vaccinator name:</strong><span class="meta-table__line"></span></div></td>
           <td colspan="2"></td>
         </tr>
-        <tr class="meta-row">
+        <tr class="meta-row meta-row--last">
           <td colspan="2"><div class="meta-table__write"><strong>Vaccination date:</strong><span class="meta-table__line"></span></div></td>
           <td class="meta-table__item"><strong>Cattle on this list:</strong> {{ rows.length }}</td>
           <td class="meta-table__item"><strong>List created on:</strong>
@@ -484,7 +488,7 @@
       </div>
 
       <h2 class="slip__heading">Meat and milk withhold periods</h2>
-      <div class="slip-fields">
+      <div class="slip-fields slip-fields--withhold">
         <div class="slip-field">
           <span class="slip-field__label">Meat withhold period</span>
           <div class="slip-field__value">90 days from vaccination date</div>
@@ -543,7 +547,7 @@
             <th scope="col" class="col-number">No.</th>
             <th scope="col" class="col-ear-tag">Ear tag number</th>
             <th scope="col" class="col-check"><span class="tick-box tick-box--ticked" aria-hidden="true"></span><span class="visually-hidden">Vaccinated</span></th>
-            <th scope="col" class="col-dob">DoB</th>
+            <th scope="col" class="col-dob">Date of birth</th>
             <th scope="col" class="col-sex">Sex</th>
             <th scope="col" class="col-breed">Breed</th>
             <th scope="col" class="col-notes">Notes</th>
@@ -588,7 +592,7 @@
         <tr>
           <th scope="col" class="col-ear-tag">Ear tag number</th>
           <th scope="col" class="col-check"><span class="tick-box tick-box--ticked" aria-hidden="true"></span><span class="visually-hidden">Vaccinated</span></th>
-          <th scope="col" class="col-dob">DoB</th>
+          <th scope="col" class="col-dob">Date of birth</th>
           <th scope="col" class="col-sex">Sex</th>
           <th scope="col" class="col-breed">Breed</th>
           <th scope="col" class="col-notes">Notes</th>

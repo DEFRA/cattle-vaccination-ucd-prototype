@@ -12808,10 +12808,10 @@ router.get('/vax/vaccination-listv5', function (req, res) {
   res.locals.keeperEmail = details.contact ? details.contact.toLowerCase().replace(/\s+/g, '.') + '@example.com' : ''
   // v1-8: the list holds only the cattle chosen on "Cattle on the farm".
   const v18List = req.session.data['v18-vax-list']
-  const filter = listCph === PINECONE_CPH && v18List && v18List.criteria ? vaxV18ListFilter(v18List.criteria) : null
-  // …and cattle vaccinated in its earlier reports show as vaccinated.
-  const rows = listCph === PINECONE_CPH && v18List ? vaxV18HerdRows(req.session.data) : null
-  renderVaxList(req, res, { template: 'vax/vaccination-listv5', firstPageSize: 40, perPage: 40, daysOldNote: true, revaccinationNote: true, monthsAgoNote: true, filter: filter, rows: rows })
+  // …cattle vaccinated in its earlier reports show as vaccinated, and only
+  // tags duplicated on the list itself are marked.
+  const rows = listCph === PINECONE_CPH && v18List ? vaxV18ListRows(req.session.data) : null
+  renderVaxList(req, res, { template: 'vax/vaccination-listv5', firstPageSize: 40, perPage: 40, daysOldNote: true, revaccinationNote: true, monthsAgoNote: true, rows: rows })
 })
 
 // Vaccinated cattle report – /vax/vaxreport_v1?report=N: what a submitted
@@ -15221,9 +15221,9 @@ function vaxV18SelectScreen (data) {
     template: 'vax/v1-8/select-vaccinated-cattle',
     here: VAX_V18_SELECT,
     cph: PINECONE_CPH,
-    rows: vaxV18HerdRows(data),
-    // Only the cattle on the list made (its filters), as printed.
-    filter: vaxV18ListRowFilter(data),
+    // Only the cattle on the list made (its filters), as printed, with
+    // duplicates marked within the list.
+    rows: vaxV18ListRows(data),
     searchMatch: vaxV18SearchMatch,
     selected: data['v18-vaccinated-cattle'] || [],
     taken: {},
@@ -15255,7 +15255,7 @@ router.post(VAX_V18_SELECT, function (req, res) {
   // From check answers: back there, by way of the reasons (9) when eligible
   // cattle are now left unvaccinated and none were given.
   if (req.session.v18FromCheck) {
-    if (!vaxV18EligibleNotVaccinated(data).length) {
+    if (!vaxV18NeedsReasons(data)) {
       delete data['v18-not-vaccinated-reasons']
       delete data['v18-other-reasons']
     } else if (!(data['v18-not-vaccinated-reasons'] || []).length) return res.redirect(VAX_V18_REASONS)
@@ -15268,7 +15268,7 @@ router.post(VAX_V18_SELECT, function (req, res) {
 // vaccinated: no reasons (any given earlier are dropped), straight on to
 // cattle not on the list (10).
 function vaxV18AfterNotes (data) {
-  if (vaxV18EligibleNotVaccinated(data).length) return VAX_V18_REASONS
+  if (vaxV18NeedsReasons(data)) return VAX_V18_REASONS
   delete data['v18-not-vaccinated-reasons']
   delete data['v18-other-reasons']
   return VAX_V18_NOT_ON_LIST
@@ -15280,8 +15280,17 @@ function vaxV18ListRowFilter (data) {
   const list = data['v18-vax-list']
   return (list && list.criteria && vaxV18ListFilter(list.criteria)) || null
 }
+// The cattle on the list. A last 4 digits is marked as duplicated only if
+// another animal on this list (not just on the farm) shares it.
 function vaxV18ListRows (data) {
-  return vaxV18HerdRows(data).filter(vaxV18ListRowFilter(data) || function () { return true })
+  const rows = vaxV18HerdRows(data).filter(vaxV18ListRowFilter(data) || function () { return true })
+  const last4 = function (row) { return (row.earTagParts || {}).last4 || String(row.officialId || '').slice(-4) }
+  const counts = {}
+  rows.forEach(function (row) { counts[last4(row)] = (counts[last4(row)] || 0) + 1 })
+  return rows.map(function (row) {
+    const dup = counts[last4(row)] > 1
+    return !!row.isDuplicate === dup ? row : Object.assign({}, row, { isDuplicate: dup })
+  })
 }
 // Eligible cattle on the list (not "Not eligible": too young, or vaccinated
 // in the last 12 months) not ticked as vaccinated on 8.
@@ -15289,6 +15298,18 @@ function vaxV18EligibleNotVaccinated (data) {
   const vaccinated = data['v18-vaccinated-cattle'] || []
   return vaxV18ListRows(data).filter(function (row) {
     return !/^Not eligible/.test(row.note || '') && !vaccinated.includes(row.officialId)
+  })
+}
+// Reasons for not vaccinating (9) are asked when eligible cattle are left
+// unvaccinated – on the list, or on the farm but left off a filtered list
+// (so a filtered list with every animal vaccinated still asks).
+function vaxV18NeedsReasons (data) {
+  if (vaxV18EligibleNotVaccinated(data).length) return true
+  const vaccinated = data['v18-vaccinated-cattle'] || []
+  const onList = {}
+  vaxV18ListRows(data).forEach(function (row) { onList[row.officialId] = true })
+  return vaxV18HerdRows(data).some(function (row) {
+    return !onList[row.officialId] && !/^Not eligible/.test(row.note || '') && !vaccinated.includes(row.officialId)
   })
 }
 
@@ -15299,7 +15320,7 @@ const VAX_V18_REASONS = VAX_V18 + '/reasons-for-not-vaccinating'
 router.get(VAX_V18_REASONS, function (req, res, next) {
   const data = req.session.data
   // Every eligible animal vaccinated: nothing to give reasons for.
-  if (!vaxV18EligibleNotVaccinated(data).length) return res.redirect(vaxV18AfterNotes(data))
+  if (!vaxV18NeedsReasons(data)) return res.redirect(vaxV18AfterNotes(data))
   res.locals.vaxFarm = vaxV18Farm()
   // Back: the notes if the vet added some, otherwise the question.
   res.locals.backHref = data['v18-add-note'] === 'yes' ? VAX_V18_NOTE : VAX_V18_ADD_NOTE
@@ -15323,7 +15344,7 @@ router.post(VAX_V18_REASONS, function (req, res) {
 const VAX_V18_NOT_ON_LIST = VAX_V18 + '/cattle-not-on-list'
 const VAX_V18_ADD_ANIMAL = VAX_V18 + '/add-an-animal'
 function vaxV18NotOnListBack (data) {
-  if (vaxV18EligibleNotVaccinated(data).length) return VAX_V18_REASONS
+  if (vaxV18NeedsReasons(data)) return VAX_V18_REASONS
   return data['v18-add-note'] === 'yes' ? VAX_V18_NOTE : VAX_V18_ADD_NOTE
 }
 router.get(VAX_V18_NOT_ON_LIST, function (req, res, next) {
@@ -15681,7 +15702,7 @@ function vaxV18Check (data) {
       vaccinated: ticked.length,
       remaining: remaining.length
     },
-    reasons: remaining.length ? reasons : [],
+    reasons: vaxV18NeedsReasons(data) ? reasons : [],
     animalNotes: animalNotes,
     unexpectedCattle: unexpectedCattle,
     cattlePages: cattlePages,
@@ -15759,7 +15780,7 @@ router.post(VAX_V18_STATUS + '/:id', function (req, res) {
   const notes = (data['v18-notes'] || []).filter(function (n) { return n.id && n.id !== id })
   if (note) notes.push({ id: id, search: vaxV17FormatTag(id), text: note })
   data['v18-notes'] = notes
-  if (!vaxV18EligibleNotVaccinated(data).length) {
+  if (!vaxV18NeedsReasons(data)) {
     delete data['v18-not-vaccinated-reasons']
     delete data['v18-other-reasons']
   } else if (!(data['v18-not-vaccinated-reasons'] || []).length) {

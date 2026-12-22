@@ -178,6 +178,13 @@
         </div>
         <div class="govuk-summary-card__content">
           <dl class="govuk-summary-list">
+            {# The report is submitted: no link, status "Complete" as plain
+               text (Figma, card when the report is complete). #}
+            <div class="govuk-summary-list__row">
+              <dt class="govuk-summary-list__key">Report status</dt>
+              <dd class="govuk-summary-list__value">Start vaccination report</dd>
+              <dd class="govuk-summary-list__actions">Complete</dd>
+            </div>
             <div class="govuk-summary-list__row govuk-summary-list__row--no-actions">
               <dt class="govuk-summary-list__key">Vaccination report</dt>
               <dd class="govuk-summary-list__value">
