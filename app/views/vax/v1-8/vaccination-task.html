@@ -53,9 +53,10 @@
     {# "Create new vaccination list" when nothing has changed since the list
        was made: no new list. At the top of the page (Figma 658:14965). #}
     {% if listUpToDate and list %}
-      {# role="alert": GOV.UK Frontend moves the focus to the banner when the
-         page loads, so it's read out and keyboard users start from it. #}
-      <div class="govuk-notification-banner" role="alert" aria-labelledby="list-up-to-date-title" data-module="govuk-notification-banner">
+      {# The standard "Important" banner (role="region", named by its
+         title): the page reloads, so it's the first thing read, above the
+         heading. No focus moved to it. #}
+      <div class="govuk-notification-banner" role="region" aria-labelledby="list-up-to-date-title" data-module="govuk-notification-banner">
         <div class="govuk-notification-banner__header">
           <h2 class="govuk-notification-banner__title" id="list-up-to-date-title">Important</h2>
         </div>
@@ -150,7 +151,7 @@
               <div class="govuk-summary-list__row govuk-summary-list__row--no-actions">
                 <dt class="govuk-summary-list__key">Download list of cattle</dt>
                 <dd class="govuk-summary-list__value">
-                  <p class="govuk-body"><a class="govuk-link" href="/vax/vaccination-listv5?cph={{ vaxFarm.cph }}" target="_blank" rel="noopener noreferrer">Bovine TB vaccination list_{{ vaxFarm.cph }}_{{ list.date }} (opens in new tab)</a></p>
+                  <p class="govuk-body"><a class="govuk-link" href="/vax/vaccination-listv5?cph={{ vaxFarm.cph }}" target="_blank" rel="noopener noreferrer">{{ list.linkText }} (opens in new tab)</a></p>
                   <p class="govuk-body govuk-!-margin-bottom-0">Filters applied to the list: {{ list.filters or "None" }}</p>
                 </dd>
               </div>

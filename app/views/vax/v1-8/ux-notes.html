@@ -30,6 +30,8 @@
       font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
     }
     a { color: var(--accent); }
+    pre.snippet { margin: 6px 0 4px; background: var(--panel-2); padding: 8px 10px; border-radius: 4px; overflow-x: auto; white-space: pre-wrap; }
+    pre.snippet code { background: none; padding: 0; }
     code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; background: var(--panel-2); padding: 1px 5px; border-radius: 4px; color: #d7dde4; }
     .layout { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
     nav {
@@ -118,17 +120,16 @@
 
 <main>
   <h1>v1-8 – UX notes</h1>
-  <p class="lede">Screen by screen: purpose, elements, where data comes from, interaction rules, validation, data saved and accessibility. Pink boxes are prototype shortcuts or made-up data, not design decisions. Amber text is for you to fill in. Decisions and unknowns are at the end.</p>
+  <p class="lede">Screen by screen: purpose, the GOV.UK components used and what for, where data comes from, interaction rules (what happens when), validation, data saved and accessibility. The header, phase banner, Back link and “Contact us for help” are on (almost) every screen, so they are only listed under Header and banner. Pink boxes are prototype shortcuts or made-up data, not design decisions. Amber text is for you to fill in. Decisions and unknowns are at the end.</p>
 
   <section class="screen" id="s1">
     <h2>1 – Vaccinate cattle for bovine TB</h2>
     <p class="path"><code>/vax/v1-8/vaccinate-cattle</code> · “Start prototype” on the prototype home page</p>
     <h3>Purpose</h3><p>Tells the vaccinator what the service is for and who it is for, before they log in.</p>
-    <h3>Elements</h3>
-    <ul><li>Heading “Vaccinate cattle for bovine TB”; “Use this service to prepare for cattle vaccination visits and report completed vaccinations.”</li><li>“Who can use this service” – qualified bovine tuberculosis vaccinators.</li><li>“What you can use this service for” – view assigned work, prepare a list of cattle before a visit, report completed vaccinations.</li><li>“Continue to log in” button; “Contact us for help”.</li></ul>
+    <h3>GOV.UK components</h3><ul><li><strong>Button</strong> – “Continue to log in” – the start button, to Log in (2).</li><li><strong>Bulleted list</strong> – who can use the service and what it is for.</li></ul>
     <h3>Where data comes from</h3><p class="todo">To fill in.</p>
     <h3>Interaction rules</h3>
-    <ul><li>No Back link – first screen.</li><li>“Continue to log in” goes to Log in (2).</li><li>No “My tasks” in the header; the service name links back here.</li></ul>
+    <ul><li><strong>“Continue to log in”</strong> goes to Log in (2).</li><li>No Back link: it is the first screen.</li><li>The header has no “My tasks” yet; the service name links back here.</li></ul>
     
     <h3>Validation</h3><p>None.</p>
     <h3>Data saved</h3><p>Nothing.</p>
@@ -139,11 +140,10 @@
     <h2>2 – Log in</h2>
     <p class="path"><code>/vax/v1-8/log-in</code></p>
     <h3>Purpose</h3><p>Signs the vaccinator in. In the prototype it only captures their name.</p>
-    <h3>Elements</h3>
-    <ul><li>Fields: Your name, Email address, Password.</li><li>“Log in” button.</li></ul>
+    <h3>GOV.UK components</h3><ul><li><strong>Text input</strong> – Your name, Email address, Password.</li><li><strong>Button</strong> – “Log in”.</li></ul>
     <h3>Where data comes from</h3><p class="todo">To fill in.</p>
     <h3>Interaction rules</h3>
-    <ul><li>“Log in” goes to the task list (3).</li><li>The name is used for the task list heading (“[name]’s task list”).</li></ul>
+    <ul><li><strong>“Log in”</strong> goes to the task list (3). No checks in the prototype.</li><li>The name entered becomes the task list heading (“[name]’s task list”).</li></ul>
     <div class="proto"><strong>Prototype:</strong> email and password are filled in with example values (“email@example.com”, “password”) and not checked.</div>
     <h3>Validation</h3><p>None – fields can be left empty.</p>
     <h3>Data saved</h3><ul><li><code>vaccinator-name</code></li></ul>
@@ -154,41 +154,49 @@
     <h2>3 – Task list</h2>
     <p class="path"><code>/vax/v1-8/task-list</code> · Also “My tasks” in the header</p>
     <h3>Purpose</h3><p>The vaccination tasks assigned to the vaccinator.</p>
-    <h3>Elements</h3>
-    <ul><li>Heading “[name]’s task list”.</li><li>One summary card per task, titled “[farm name] - task number [number]”: Task type, CPH number, Postcode, Task created, Visit date, Due date, Status. Status tags: light blue “To do”, yellow “In progress”, grey “Closed”. A closed task shows Closed date in place of Task created, Visit date and Due date.</li><li>Card action: “Start work”, “Continue work” or “View work”.</li></ul>
+    <h3>GOV.UK components</h3><ul><li><strong>Summary card</strong> – one per task, titled “[farm name] - task number [number]”, with its action (“Start work”, “Continue work” or “View work”).</li><li><strong>Summary list</strong> – the task’s details inside each card.</li><li><strong>Tag</strong> – the task status: light blue “To do”, yellow “In progress”, grey “Closed”.</li></ul>
     <h3>Where data comes from</h3><p class="todo">To fill in.</p>
     <h3>Interaction rules</h3>
-    <ul><li>Pinecone Grove Farm: “Start work” / To do until a vaccination list is made, then “Continue work” / In progress; once the task closes, “View work” / Complete, at the bottom of the list.</li><li>Every action goes to the vaccination task (4).</li></ul>
+    <ul><li><strong>Before any work:</strong> the card says “Start work” and the status is “To do”.</li><li><strong>When a vaccination list is made (or a report submitted):</strong> the action changes to “Continue work” and the status to “In progress”.</li><li><strong>When the task closes</strong> (automatically after a report that leaves no eligible cattle, or with “Close task”): the action changes to “View work”, the status to “Closed”, the card moves to the bottom of the list, and “Closed date” replaces Task created, Visit date and Due date.</li><li><strong>A visit or due date not set yet</strong> reads “Not set”.</li><li><strong>Every action</strong> goes to the vaccination task (4).</li></ul>
     <div class="proto"><strong>Prototype:</strong> two hard-coded tasks; only Pinecone Grove Farm (VACTB-104523) changes. Hill farm also opens Pinecone Grove. Dates and postcodes are examples.</div>
     <h3>Validation</h3><p>None.</p>
     <h3>Data saved</h3><p>Nothing – reads the state of the task.</p>
-    <h3>Accessibility</h3><p class="todo">To be worked out.</p>
+    <h3>Accessibility</h3><ul><li>Each card’s link has visually hidden text naming the task, so screen reader users can tell the links apart: “Start work ([farm name], task number [number])”, and the same for “Continue work” and “View work”. The task number keeps the links unique if a farm ever has two tasks.<pre class="snippet"><code>{{ task.action }}&lt;span class="govuk-visually-hidden"&gt; ({{ task.farm }}, task number {{ task.taskNumber }})&lt;/span&gt;</code></pre></li></ul>
   </section>
 
   <section class="screen" id="s4">
     <h2>4 – Vaccination task (CPH dashboard)</h2>
     <p class="path"><code>/vax/v1-8/vaccination-task</code> · Figma 658:14175 (no list), 1025:18586 (a list), 674:5092 (a report, no list), 658:14669 (a list and a report), 658:14965 (no new list created), 1025:19016 (task closed)</p>
     <h3>Purpose</h3><p>The task’s hub: farm details, preparing the vaccination list, and starting the report.</p>
-    <h3>Elements</h3>
-    <ul><li>Caption: farm name. Heading “TB vaccination task number [number]”.</li><li>Task status: a light blue “To do” tag until a list or a report is made, then a yellow “In progress” tag; a grey “Closed” tag once closed. The report cards keep “Completed” as plain text.</li><li>County Parish Holding (CPH) information: CPH number, keeper name, contact number, email address, address.</li><li>Order: Task status; CPH information; then Prepare for the farm visit (nothing made yet) or Vaccination list; Close task.</li><li>Prepare for the farm visit (only before any list or report): numbered steps and “Create vaccination list”.</li><li>Vaccination list (once a list or a report is made): a line of text, “Create new vaccination list”, the current list’s card, then a card per report, newest first. The text: with a current list, “You can create a new list to check it includes all cattle. This will replace your current list.”; without one, while cattle are still eligible, “Some cattle are still eligible to vaccinate. Create a new vaccination list to see how many.” (otherwise “You can create a new vaccination list to check it includes all cattle.”).</li><li>With a list: a summary card “Vaccination list created on [date]” with “Change list filters”; rows “Download list of cattle” (the list, opens in new tab, with “Filters applied to the list: …”) and “Report” (“Start vaccination report” with a light blue “To do” tag, or a yellow “In progress” tag once the report has started).</li><li>“Important – No new vaccination list created” banner at the top of the page when nothing has changed, with a “View vaccination list” link that moves to the list’s card (and its focus).</li><li>After a report: a card per list reported on, newest first – “Vaccination list created on [date]”, one row “Vaccination report” with “TB vaccinated cattle report [CPH], vaccination date [date] (opens in new tab)” and “Completed”.</li><li>After a report, until the task is closed: “Close task” – “You can close this task if there is no need to return to the farm to vaccinate the remaining cattle.”, “If another visit to the farm is needed after this task is closed, an APHA administrator can create a TB vaccination task.”, secondary button “Close task”.</li></ul>
+    <h3>GOV.UK components</h3><ul><li><strong>Summary list</strong> – Task status and the CPH information, without actions.</li><li><strong>Tag</strong> – the task status (“To do”, “In progress”, “Closed”) and the report’s status on the list card.</li><li><strong>Summary card</strong> – the current list (with “Change list filters”) and each report.</li><li><strong>Notification banner</strong> – “Important” – “No new vaccination list created”.</li><li><strong>Button</strong> – “Create vaccination list” / “Create new vaccination list”; secondary “Close task” and “Return to ‘My tasks’”.</li><li><strong>Numbered list</strong> – the steps in “Prepare for the farm visit”.</li></ul>
     <h3>Where data comes from</h3><p class="todo">To fill in.</p>
     <h3>Interaction rules</h3>
-    <ul><li>Only one list at a time (D1).</li><li>“Create vaccination list” goes to Cattle on the farm (4a).</li><li>“Create new vaccination list” (the button’s name once a list exists): if nothing on the herd has changed since the list was made, the first click shows the banner (“Nothing has changed since [date], so you do not need a new list.”, then the link “View vaccination list”) and focus moves to it. A second click opens Replace your vaccination list.</li><li>“Change list filters” goes straight to Cattle on the farm (4a), with the list’s choices filled in, without asking first (D4); Continue there replaces the list.</li><li>The report is “In progress” (yellow) once any report answer has been given, from the vaccination date on (D5); otherwise “To do”.</li><li>No “Remove” on the card: a list is replaced by making a new one (D1).</li><li>“Start vaccination report” goes to Vaccination date (5). Without a current list, the report’s screens (5 to 11a) can’t be opened, even by URL: they go back to the vaccination task.</li><li>States: no list (To do, Prepare for the farm visit) → list (In progress, its card) → after a part report (no current list, the reported card, Close task) → new list (its card above the reported cards, Close task) → closed (Closed; the reported cards only, under the h2 “Vaccination reports”, no Create or Close task buttons; a secondary button “Return to ‘My tasks’” goes to the task list).</li><li>Headings: the list card and the report cards sit under the h2 “Vaccination list” (“Vaccination reports” once the task is closed); every card title is an h3.</li><li>The task closes itself when a report leaves no cattle on the farm eligible to vaccinate. “Close task” closes it straight away (then the task list), unless there is a current list with no report on it – then Close task (4c) asks first (D9). Closed: the task list shows it Closed (grey tag), with “View work”.</li><li>The report link opens the vaccinated cattle report for that report.</li></ul>
+    <ul><li><strong>No list or report yet:</strong> the task status is “To do” (light blue tag). “Prepare for the farm visit” lists the steps, and “Create vaccination list” goes to Cattle on the farm (4a).</li><li><strong>When a list is created:</strong> the task status changes to “In progress” (yellow tag). “Prepare for the farm visit” is replaced by “Vaccination list”: “You can create a new list to check it includes all cattle. This will replace your current list.”, the “Create new vaccination list” button, and the list’s card – “Vaccination list created on [date]”, “Download list of cattle” (opens the printable list in a new tab, with the filters applied), and “Report”: “Start vaccination report” with a “To do” tag.</li><li><strong>“Start vaccination report”</strong> goes to Vaccination date (5). Once any report answer has been given, from the vaccination date on, the report’s tag changes from “To do” to “In progress” (yellow) (D5). Without a current list, the report’s screens (5 to 11a) can’t be opened, even by URL: they come back here.</li><li><strong>“Change list filters”</strong> goes straight to Cattle on the farm (4a) with the list’s choices filled in, without asking first; Continue there replaces the list (D4).</li><li><strong>“Create new vaccination list”</strong> reloads the page and checks whether anything on the herd has changed since the list was made. If nothing has, the “No new vaccination list created” banner shows at the top (“Nothing has changed since [date], so you do not need a new list.”); its “View vaccination list” link moves to the list’s card. Selecting the button again opens Replace your vaccination list. If something has changed, it opens Replace your vaccination list straight away, which asks first. Only one list at a time: a new list replaces the old one (D1).</li><li><strong>When a report is submitted and cattle on the farm are still eligible:</strong> the list’s card becomes a report card – “Vaccination list created on [date]” with “TB vaccinated cattle report [CPH], vaccination date [date] (opens in new tab)”, which opens that report, and “Completed”. With no current list, the text above the button changes to “Some cattle are still eligible to vaccinate. Create a new vaccination list to see how many.” The task stays “In progress”, and “Close task” appears: “You can close this task if there is no need to return to the farm to vaccinate the remaining cattle.” and “If another visit to the farm is needed after this task is closed, an APHA administrator can create a TB vaccination task.”</li><li><strong>When a new list is made after a report:</strong> its card sits above the report cards, which are newest first.</li><li><strong>When a report leaves no cattle on the farm eligible to vaccinate:</strong> the task closes automatically and its tag changes to “Closed” (grey). The page shows only the report cards, under “Vaccination reports”, with no “Create new vaccination list” or “Close task”; “Return to ‘My tasks’” goes to the task list, which shows the task as Closed with “View work”.</li><li><strong>“Close task”</strong> closes the task straight away (tag “Closed”, then the task list), unless there is a current list with no report on it – then Close task (4c) asks first (D9). The page then looks as above.</li></ul>
     
     <h3>Validation</h3><p>None.</p>
     <h3>Data saved</h3><ul><li>The list – <code>v18-vax-list</code>: date, filters shown, the choices (criteria), and a snapshot of the herd to tell whether anything has changed.</li><li>Reports made – <code>v18-reports</code>; task closed date – <code>v18-task-closed</code>.</li></ul>
-    <h3>Accessibility</h3><p class="todo">To be worked out.</p>
+    <h3>Accessibility</h3><ul><li><strong>The list’s name</strong> is readable, without underscores: “Bovine TB vaccination list, CPH [CPH number], [date in full]”, for example “Bovine TB vaccination list, CPH 12/390/6810, 22 December 2026”. The same name is used for the link (with “(opens in new tab)”), on 4 and 4b, and for the list page’s title, so the tab shows it and the browser offers it as the file name when the list is saved as a PDF.<pre class="snippet"><code>&lt;a class="govuk-link" href="..." target="_blank" rel="noopener noreferrer"&gt;Bovine TB vaccination list, CPH {{ cph }}, {{ listDate }} (opens in new tab)&lt;/a&gt;
+&lt;title&gt;Bovine TB vaccination list, CPH {{ cph }}, {{ listDate }}&lt;/title&gt;</code></pre></li><li>Task status: use the Summary list component without actions, with the status tag placed inside the <code>&lt;dl&gt;</code>, in the row’s value (<code>&lt;dd&gt;</code>), so a screen reader reads it as “Task status, To do” (“In progress”, or “Closed”).<pre class="snippet"><code>&lt;dl class="govuk-summary-list govuk-summary-list--no-border"&gt;
+  &lt;div class="govuk-summary-list__row"&gt;
+    &lt;dt class="govuk-summary-list__key"&gt;Task status&lt;/dt&gt;
+    &lt;dd class="govuk-summary-list__value"&gt;
+      &lt;strong class="govuk-tag govuk-tag--light-blue"&gt;To do&lt;/strong&gt;
+    &lt;/dd&gt;
+  &lt;/div&gt;
+&lt;/dl&gt;</code></pre></li><li>The list card’s “Change list filters” has visually hidden text naming the list: “Change list filters for the vaccination list created on [date]”.<pre class="snippet"><code>Change list filters&lt;span class="govuk-visually-hidden"&gt; for the vaccination list created on {{ list.dateLong }}&lt;/span&gt;</code></pre></li><li>“Start vaccination report” is described by its status tag, so a screen reader reads “Start vaccination report, To do” (or “In progress”).<pre class="snippet"><code>&lt;a class="govuk-link" href="..." aria-describedby="report-status"&gt;Start vaccination report&lt;/a&gt;
+&lt;strong class="govuk-tag govuk-tag--light-blue" id="report-status"&gt;To do&lt;/strong&gt;</code></pre></li><li>The “No new vaccination list created” banner is the standard GOV.UK “Important” notification banner (role="region", named by its title); focus is not moved to it. Its “View vaccination list” link moves focus to the list card, not just the scroll.<pre class="snippet"><code>&lt;div class="govuk-notification-banner" role="region" aria-labelledby="list-up-to-date-title" data-module="govuk-notification-banner"&gt;
+&lt;a class="govuk-notification-banner__link" href="#vaccination-list"&gt;View vaccination list&lt;/a&gt;
+&lt;div class="govuk-summary-card" id="vaccination-list" tabindex="-1"&gt;</code></pre></li><li>“Create new vaccination list” (WCAG 4.1.3 Status messages, reviewed and closed): the button reloads the page to check whether the list is up to date. If it is, the page loads with the “No new vaccination list created” banner at the top of the main content, above the page heading, so screen reader users meet it first as they start reading the new page; no live region or extra focus management is needed. The banner’s “View vaccination list” link then moves focus to the list card. If the list is not up to date, the button starts the replace list flow (Replace your vaccination list), which asks whether to go ahead. Use the GOV.UK Notification banner component, not a custom one: it gives the banner its role and an accessible name (its “Important” title) so it is announced correctly.</li><li>Headings: the cards sit under the h2 “Vaccination list” (“Vaccination reports” once the task is closed), and every card title is an h3.</li></ul>
   </section>
 
   <section class="screen" id="s4r">
     <h2>Replace your vaccination list</h2>
     <p class="path"><code>/vax/v1-8/replace-vaccination-list</code> · Figma 993:11187</p>
     <h3>Purpose</h3><p>Confirms the vaccinator wants to replace the list they already have.</p>
-    <h3>Elements</h3>
-    <ul><li>Heading “Replace your vaccination list”; Yes / No radios.</li><li>“Continue”, “Save and continue later”.</li></ul>
+    <h3>GOV.UK components</h3><ul><li><strong>Radios</strong> – Yes / No – replace the list?</li><li><strong>Error summary and Error message</strong> – when neither is chosen.</li><li><strong>Button</strong> – “Continue”; secondary “Save and continue later”.</li></ul>
     <h3>Where data comes from</h3><p class="todo">To fill in.</p>
     <h3>Interaction rules</h3>
-    <ul><li>Only reached from “Create new vaccination list” (and, if nothing has changed, on the second click).</li><li>Yes goes to Cattle on the farm (4a) with no filters chosen. The old list is deleted once the new one is created (Continue on 4a); cancelling there keeps the old list and its filters (D1).</li><li>No goes back to the vaccination task.</li><li>Save and continue later goes to the task list.</li></ul>
+    <ul><li><strong>Reached</strong> only from “Create new vaccination list”: straight away if anything on the herd has changed, or on the second click if nothing has.</li><li><strong>Yes</strong> goes to Cattle on the farm (4a) with no filters chosen. The old list is only deleted when the new one is created (Continue on 4a); cancelling there keeps the old list and its filters (D1).</li><li><strong>No</strong> goes back to the vaccination task.</li><li><strong>“Save and continue later”</strong> goes to the task list.</li></ul>
     
     <h3>Validation</h3><ul><li>Nothing chosen: <span class="msg">Select 'Yes' if you want to replace the existing vaccination list</span></li></ul>
     <h3>Data saved</h3><ul><li><code>v18-replace-list</code></li></ul>
@@ -199,11 +207,10 @@
     <h2>4a – Cattle on the farm</h2>
     <p class="path"><code>/vax/v1-8/cattle-on-the-farm</code> · Figma 942:23612</p>
     <h3>Purpose</h3><p>Chooses which cattle go on the vaccination list.</p>
-    <h3>Elements</h3>
-    <ul><li>Caption “Create vaccination list [farm]”, heading “Cattle on the farm”.</li><li>Totals: total cattle on the farm, total eligible cattle to vaccinate, herd type.</li><li>Details “Which cattle are eligible?” under the totals, before the question – more than 21 days old and never vaccinated, or last vaccinated more than 12 months ago.</li><li>“Which cattle do you want in the list?” checkboxes: Eligible cattle only, Female cattle only, Older cattle (reveals age in years), Younger cattle (reveals age in months); “Or”; All cattle on the farm.</li><li>“Continue”, “Cancel”.</li></ul>
+    <h3>GOV.UK components</h3><ul><li><strong>Summary list</strong> – the herd totals: cattle on the farm, eligible cattle to vaccinate, herd type.</li><li><strong>Details</strong> – “Which cattle are eligible?” – explains eligibility (more than 21 days old and never vaccinated, or last vaccinated more than 12 months ago) before the question.</li><li><strong>Checkboxes</strong> – which cattle go in the list, with “Or” and an exclusive “All cattle on the farm”.</li><li><strong>Checkboxes (conditional reveal)</strong> – “Older cattle” reveals the age in years; “Younger cattle” the age in months.</li><li><strong>Error summary and Error message</strong> – validation.</li><li><strong>Button</strong> – “Continue”; “Cancel” link.</li></ul>
     <h3>Where data comes from</h3><p class="todo">To fill in.</p>
     <h3>Interaction rules</h3>
-    <ul><li>Opens with the current list’s filters chosen from “Change list filters”, and with none chosen when replacing the list.</li><li>“All cattle on the farm” is exclusive.</li><li>Every choice ticked applies together (for example female and younger than 24 months).</li><li>Continue makes the list (dated today), replacing any list already there, and goes to Vaccination list created (4b).</li><li>The printed list and the report use only the cattle on the list, in the same order and numbers.</li><li>If no cattle match the choices, no list is made and the error shows on the choices.</li></ul>
+    <ul><li><strong>From “Change list filters”</strong> it opens with the current list’s choices ticked; <strong>when replacing the list</strong> nothing is ticked.</li><li><strong>Ticking “All cattle on the farm”</strong> unticks the others, and the other way round.</li><li><strong>Every choice ticked applies together</strong> (for example female and younger than 24 months).</li><li><strong>Continue</strong> makes the list, dated today, replacing any list already there, and goes to Vaccination list created (4b).</li><li><strong>If no cattle match the choices</strong>, no list is made and the error shows on the choices.</li><li>The printed list and the report use only the cattle on the list, in the same order and with the same numbers.</li></ul>
     
     <h3>Validation</h3><ul><li>Nothing ticked: <span class="msg">Select which cattle you want to include in the list</span></li><li>Older cattle ticked, no age: <span class="msg">You must enter the age in years</span></li><li>Younger cattle ticked, no age: <span class="msg">You must enter the age in months</span></li><li>No cattle match the choices: <span class="msg">There are no cattle to vaccinate that meet the filter criteria</span></li></ul>
     <h3>Data saved</h3><ul><li><code>v18-list-cattle</code>, <code>v18-list-older-years</code>, <code>v18-list-younger-months</code>, then <code>v18-vax-list</code>.</li></ul>
@@ -214,26 +221,25 @@
     <h2>4b – Vaccination list created</h2>
     <p class="path"><code>/vax/v1-8/vaccination-list</code> · Figma 942:29828</p>
     <h3>Purpose</h3><p>Confirms the list was made and links to it.</p>
-    <h3>Elements</h3>
-    <ul><li>Panel “Vaccination list created”.</li><li>“View and download your bovine TB vaccination list_[CPH]_[date] (opens in new tab).”</li><li>What happens next: download and print, take it to the farm, report after the visit.</li><li>“Return to the task list”.</li></ul>
+    <h3>GOV.UK components</h3><ul><li><strong>Panel</strong> – “Vaccination list created”.</li><li><strong>Numbered list</strong> – what happens next: download and print, take it to the farm, report after the visit.</li><li><strong>Button</strong> – “Return to the task list”.</li></ul>
     <h3>Where data comes from</h3><p class="todo">To fill in.</p>
     <h3>Interaction rules</h3>
-    <ul><li>No Back link.</li><li>Without a list, goes back to the vaccination task.</li></ul>
+    <ul><li><strong>The list link</strong> (“Bovine TB vaccination list, CPH [CPH number], [date] (opens in new tab)”) opens the printable list in a new tab.</li><li><strong>“Return to the task list”</strong> goes to the vaccination task (4).</li><li>No Back link. Without a list, the URL goes back to the vaccination task.</li></ul>
     
     <h3>Validation</h3><p>None.</p>
     <h3>Data saved</h3><p>Nothing.</p>
-    <h3>Accessibility</h3><p class="todo">To be worked out.</p>
+    <h3>Accessibility</h3><ul><li><strong>The list’s name</strong> is readable, without underscores: “Bovine TB vaccination list, CPH [CPH number], [date in full]”, for example “Bovine TB vaccination list, CPH 12/390/6810, 22 December 2026”. The same name is used for the link (with “(opens in new tab)”), on 4 and 4b, and for the list page’s title, so the tab shows it and the browser offers it as the file name when the list is saved as a PDF.<pre class="snippet"><code>&lt;a class="govuk-link" href="..." target="_blank" rel="noopener noreferrer"&gt;Bovine TB vaccination list, CPH {{ cph }}, {{ listDate }} (opens in new tab)&lt;/a&gt;
+&lt;title&gt;Bovine TB vaccination list, CPH {{ cph }}, {{ listDate }}&lt;/title&gt;</code></pre></li></ul>
   </section>
 
   <section class="screen" id="s4c">
     <h2>4c – Close task</h2>
     <p class="path"><code>/vax/v1-8/close-task</code> · Figma 1026:19570</p>
     <h3>Purpose</h3><p>Checks the vaccinator means to close the task while a vaccination list has not been reported on.</p>
-    <h3>Elements</h3>
-    <ul><li>Caption “TB vaccination task number [number]”, heading “Close task”.</li><li>“You have a vaccination list that you have not reported on. If you close this task, we will delete the list.”</li><li>“Do you want to close this task without submitting a report?” Yes / No radios.</li><li>“Continue”, “Cancel”.</li></ul>
+    <h3>GOV.UK components</h3><ul><li><strong>Radios</strong> – Yes / No – close the task without submitting a report?</li><li><strong>Error summary and Error message</strong> – when neither is chosen.</li><li><strong>Button</strong> – “Continue”; “Cancel” link.</li></ul>
     <h3>Where data comes from</h3><p class="todo">To fill in.</p>
     <h3>Interaction rules</h3>
-    <ul><li>Only shown when “Close task” is selected on the vaccination task (4) and there is a current list with no report submitted (D9).</li><li>Yes deletes the list and any report answers, closes the task, and goes to the task list (Closed).</li><li>No, Cancel and Back go to the vaccination task, with the list kept.</li><li>Without a current list, or once the task is closed, the URL goes back to the vaccination task.</li></ul>
+    <ul><li><strong>Shown</strong> only when “Close task” is selected on the vaccination task (4) while there is a current list with no report on it (D9).</li><li><strong>Yes</strong> deletes the list and any report answers, closes the task (status “Closed”) and goes to the task list.</li><li><strong>No, Cancel and Back</strong> go to the vaccination task, with the list kept.</li><li>Without a current list, or once the task is closed, the URL goes back to the vaccination task.</li></ul>
     
     <h3>Validation</h3><ul><li>Nothing chosen: <span class="msg">Select ‘Yes’ if you want to close this task without submitting a report</span></li></ul>
     <h3>Data saved</h3><ul><li><code>v18-close-task</code>; on Yes <code>v18-task-closed</code>.</li></ul>
@@ -244,11 +250,10 @@
     <h2>5 – Vaccination date</h2>
     <p class="path"><code>/vax/v1-8/vaccination-date</code></p>
     <h3>Purpose</h3><p>The date of the visit being reported.</p>
-    <h3>Elements</h3>
-    <ul><li>Caption “Report TB vaccination for [farm]”, heading “What was the vaccination date?”; date input (Day, Month, Year).</li><li>“Continue and save”, “Save and continue later”.</li></ul>
+    <h3>GOV.UK components</h3><ul><li><strong>Date input</strong> – Day, Month, Year of the visit.</li><li><strong>Error summary and Error message</strong> – validation.</li><li><strong>Button</strong> – “Continue and save”; secondary “Save and continue later”.</li></ul>
     <h3>Where data comes from</h3><p class="todo">To fill in.</p>
     <h3>Interaction rules</h3>
-    <ul><li>Continue goes to Vaccine details (6); from check your answers (Change), back there – and Back goes there too.</li><li>Save and continue later goes to the vaccination task.</li><li>Accepts a 2-digit year and the month as a number or a name.</li></ul>
+    <ul><li><strong>Continue</strong> goes to Vaccine details (6). <strong>From check your answers (Change)</strong> it goes back there, and so does Back.</li><li><strong>“Save and continue later”</strong> goes to the vaccination task.</li><li><strong>The date</strong> accepts a 2-digit year and the month as a number or a name.</li></ul>
     
     <h3>Validation</h3><ul><li>Any part empty: <span class="msg">Enter the vaccination date</span></li><li>Not a real date: <span class="msg">You must enter a valid date, for example 12 4 2027</span></li><li>After today: <span class="msg">The vaccination date must be in the past</span></li></ul><p>Only the empty boxes are outlined; the summary link goes to the first empty box.</p>
     <h3>Data saved</h3><ul><li><code>v18-vaccination-date-day</code>, <code>-month</code>, <code>-year</code></li></ul>
@@ -259,11 +264,10 @@
     <h2>6 – Vaccine details</h2>
     <p class="path"><code>/vax/v1-8/vaccine-details</code></p>
     <h3>Purpose</h3><p>The vaccine and diluent used.</p>
-    <h3>Elements</h3>
-    <ul><li>Heading “Enter vaccine details”.</li><li>Vaccine batch number (“For example, 125007G”), vaccine expiry date (month, year – “For example, 4 2033”), diluent batch number, diluent expiry date.</li><li>“Continue and save”, “Save and continue later”.</li></ul>
+    <h3>GOV.UK components</h3><ul><li><strong>Text input</strong> – vaccine batch number and diluent batch number.</li><li><strong>Date input</strong> – vaccine and diluent expiry dates (month and year only).</li><li><strong>Error summary and Error message</strong> – validation.</li><li><strong>Button</strong> – “Continue and save”; secondary “Save and continue later”.</li></ul>
     <h3>Where data comes from</h3><p class="todo">To fill in.</p>
     <h3>Interaction rules</h3>
-    <ul><li>One batch only.</li><li>Continue goes to Mark eligible cattle as vaccinated (7); from check your answers, back there.</li></ul>
+    <ul><li>One batch only.</li><li><strong>Continue</strong> goes to Mark eligible cattle as vaccinated (7); from check your answers, back there.</li><li><strong>“Save and continue later”</strong> goes to the vaccination task.</li></ul>
     
     <h3>Validation</h3><ul><li>Batch number empty: <span class="msg">Enter the vaccine batch number</span></li><li>Expiry empty: <span class="msg">Enter the vaccine expiry date</span></li><li>Expiry not a real month and year: <span class="msg">Enter a valid vaccine expiry date, for example 4 2027</span></li><li>Expiry before this month: <span class="msg">The vaccine expiry date must be in the future</span></li><li>Diluent number empty: <span class="msg">Enter a diluent batch number</span></li><li>Diluent expiry empty: <span class="msg">Enter a diluent expiry date</span></li><li>Diluent expiry not real: <span class="msg">Enter a valid diluent expiry date, for example 4 2027</span></li><li>Diluent expiry before this month: <span class="msg">The diluent expiry date must be in the future</span></li></ul><p>Part of a date empty: only the empty boxes are outlined.</p>
     <h3>Data saved</h3><ul><li><code>v18-vaccine-batches</code> (batch number, expiry month and year, diluent number, month and year).</li></ul>
@@ -274,11 +278,10 @@
     <h2>7 – Mark eligible cattle as vaccinated</h2>
     <p class="path"><code>/vax/v1-8/mark-as-vaccinated</code> · Figma 583:44635</p>
     <h3>Purpose</h3><p>A quick way to tick every eligible animal before adjusting the list.</p>
-    <h3>Elements</h3>
-    <ul><li>Heading “Do you want to mark all eligible cattle on the list as vaccinated on [date]?”; hint “You can change which cattle are marked as vaccinated before submitting.”</li><li>Yes / No.</li></ul>
+    <h3>GOV.UK components</h3><ul><li><strong>Radios</strong> – Yes / No – mark all eligible cattle on the list as vaccinated on [date].</li><li><strong>Details</strong> – “Which cattle are eligible?”.</li><li><strong>Error summary and Error message</strong> – when neither is chosen.</li><li><strong>Button</strong> – “Continue and save”; secondary “Save and continue later”.</li></ul>
     <h3>Where data comes from</h3><p class="todo">To fill in.</p>
     <h3>Interaction rules</h3>
-    <ul><li>Yes ticks every eligible animal on the list (not too young, not vaccinated in the last 12 months).</li><li>No after an earlier Yes clears those ticks; No the first time ticks nothing.</li><li>Both go to Select vaccinated cattle (8).</li></ul>
+    <ul><li><strong>Yes</strong> ticks every eligible animal on the list (not too young, not vaccinated in the last 12 months).</li><li><strong>No after an earlier Yes</strong> clears those ticks; <strong>No the first time</strong> ticks nothing.</li><li><strong>Both</strong> go to Select vaccinated cattle (8), where the ticks can be changed before submitting.</li></ul>
     
     <h3>Validation</h3><ul><li>Nothing chosen: <span class="msg">Select ‘Yes’ if you want to mark all cattle as vaccinated</span></li></ul>
     <h3>Data saved</h3><ul><li><code>v18-mark-all-vaccinated</code>, then <code>v18-vaccinated-cattle</code></li></ul>
@@ -289,26 +292,25 @@
     <h2>8 – Select vaccinated cattle</h2>
     <p class="path"><code>/vax/v1-8/select-vaccinated-cattle</code>?page=N · tab title “Page N of N – Select vaccinated cattle”</p>
     <h3>Purpose</h3><p>Ticks the cattle that were vaccinated, one page of the printed list per screen.</p>
-    <h3>Elements</h3>
-    <ul><li>Heading “Select all vaccinated cattle”.</li><li>“Find an animal” (h2): label “Search the last 4 digits of the official ear tag”, hint “This takes you to the page the animal is on.” – an autocomplete.</li><li>Page heading with the cattle range; “Select all cattle on this page”; rows: No., tick box, ear tag (last 4 bold, shared last 4 barred), DOB, sex, breed, notes.</li><li>Pagination above and below; inset text “The animals you select are saved when you go to another page.” – only when the list has more than one page (D6).</li><li>“Continue and save”, “Save and continue later”.</li></ul>
+    <h3>GOV.UK components</h3><ul><li><strong>Accessible autocomplete</strong> – “Find an animal”: search the last 4 digits of the ear tag; picking a result takes you to its page.</li><li><strong>Table</strong> – one page of the printed list: No., tick box, ear tag (last 4 bold, shared last 4 barred), date of birth, sex, breed, notes.</li><li><strong>Checkboxes</strong> – a tick per animal, and “Select all cattle on this page”.</li><li><strong>Pagination</strong> – above and below the table, one page per page of the printed list.</li><li><strong>Inset text</strong> – “The animals you select are saved when you go to another page.” – only when the list has more than one page (D6).</li><li><strong>Button</strong> – “Continue and save”; secondary “Save and continue later”.</li></ul>
     <h3>Where data comes from</h3><p class="todo">To fill in.</p>
     <h3>Interaction rules</h3>
-    <ul><li>Only the cattle on the list (its filters), 40 per page – the same pages, order and numbers as the printed list.</li><li>Search: 4 digits match the last 4 exactly; 5 or more match the start or end of the whole number; picking one opens its page, focused on its row.</li><li>Ticks save as they change and when moving page.</li><li>Continue goes to Add a note? (8a). From check your answers, back there (by way of the reasons if eligible cattle are now left and none were given).</li></ul>
+    <ul><li>Only the cattle on the list (its filters), 40 per page – the same pages, order and numbers as the printed list.</li><li><strong>Searching</strong> 4 digits matches the last 4 exactly; 5 or more match the start or end of the whole number. Picking one opens its page with focus on its row.</li><li><strong>Ticks</strong> are saved as they change and when moving page.</li><li><strong>Continue</strong> goes to Add a note? (8a). From check your answers it goes back there – by way of the reasons (9) if eligible cattle are now left unvaccinated and none were given.</li></ul>
     
     <h3>Validation</h3><p>None.</p>
     <h3>Data saved</h3><ul><li><code>v18-vaccinated-cattle</code> – the ticked ear tags.</li></ul>
-    <h3>Accessibility</h3><p class="todo">To be worked out.</p>
+    <h3>Accessibility</h3><ul><li>Pagination: “Previous” and “Next” have visually hidden text, read as “Previous page” and “Next page” (as the GOV.UK pagination component).<pre class="snippet"><code>Previous&lt;span class="govuk-visually-hidden"&gt; page&lt;/span&gt;
+Next&lt;span class="govuk-visually-hidden"&gt; page&lt;/span&gt;</code></pre></li></ul>
   </section>
 
   <section class="screen" id="s8a">
     <h2>8a – Do you want to add a note about an animal?</h2>
     <p class="path"><code>/vax/v1-8/add-a-note</code></p>
     <h3>Purpose</h3><p>Asks whether there is anything to record about an animal on the list.</p>
-    <h3>Elements</h3>
-    <ul><li>Yes / No.</li></ul>
+    <h3>GOV.UK components</h3><ul><li><strong>Radios</strong> – Yes / No – add a note about an animal?</li><li><strong>Error summary and Error message</strong> – when neither is chosen.</li><li><strong>Button</strong> – “Continue and save”; secondary “Save and continue later”.</li></ul>
     <h3>Where data comes from</h3><p class="todo">To fill in.</p>
     <h3>Interaction rules</h3>
-    <ul><li>Yes goes to Add a note about an animal (8b).</li><li>No goes to the reasons (9) if eligible cattle are still not ticked, otherwise to Cattle not on the vaccination list (10).</li><li>Back goes to Select vaccinated cattle.</li></ul>
+    <ul><li><strong>Yes</strong> goes to Add a note about an animal (8b).</li><li><strong>No</strong> goes to the reasons (9) if eligible cattle are still left unvaccinated, otherwise to Cattle not on the vaccination list (10).</li><li><strong>Back</strong> goes to Select vaccinated cattle.</li></ul>
     
     <h3>Validation</h3><ul><li>Nothing chosen: <span class="msg">Select 'Yes' if you want to add a note about an animal</span></li></ul>
     <h3>Data saved</h3><ul><li><code>v18-add-note</code></li></ul>
@@ -319,11 +321,10 @@
     <h2>8b – Add a note about an animal</h2>
     <p class="path"><code>/vax/v1-8/add-a-note-about-an-animal</code></p>
     <h3>Purpose</h3><p>Notes about animals on the list.</p>
-    <h3>Elements</h3>
-    <ul><li>Per note: search for the animal (autocomplete; each suggestion plays back its row and page on the printed list, as on 8) and the note text.</li><li>“Add another note” (MoJ add another), Remove.</li><li>“Continue and save”, “Save and continue later”.</li></ul>
+    <h3>GOV.UK components</h3><ul><li><strong>Accessible autocomplete</strong> – search for the animal; each suggestion plays back its row and page on the printed list.</li><li><strong>Summary list</strong> – the animal found.</li><li><strong>Textarea</strong> – the note.</li><li><strong>MoJ Add another</strong> – “Add another note” and Remove.</li><li><strong>Error summary and Error message</strong> – validation.</li><li><strong>Button</strong> – “Continue and save”; secondary “Save and continue later”.</li></ul>
     <h3>Where data comes from</h3><p class="todo">To fill in.</p>
     <h3>Interaction rules</h3>
-    <ul><li>Search works as on Select vaccinated cattle: 4 digits match the last 4 exactly, 5 or more match the whole number’s start or end; exact matches first; Enter picks when there is only one match.</li><li>Continue goes to the reasons (9) or Cattle not on the vaccination list (10), as on 8a.</li></ul>
+    <ul><li><strong>Searching</strong> works as on Select vaccinated cattle: 4 digits match the last 4 exactly, 5 or more match the whole number’s start or end; exact matches first; Enter picks when there is only one match.</li><li><strong>“Add another note”</strong> adds a new search and note; <strong>Remove</strong> deletes that note.</li><li><strong>Continue</strong> goes to the reasons (9) or Cattle not on the vaccination list (10), as on 8a.</li></ul>
     
     <h3>Validation</h3><ul><li>No animal picked, under 4 digits: <span class="msg">Search for an animal by entering the 4 last digits of the official ear tag</span></li><li>More than one match: <span class="msg">More than one animal ends in [digits] – choose one from the list</span></li><li>No match: <span class="msg">No animal on the list has an ear tag ending in [digits]</span></li><li>No note text: <span class="msg">Enter a note</span></li></ul>
     <h3>Data saved</h3><ul><li><code>v18-notes</code> – ear tag and text for each note.</li></ul>
@@ -334,11 +335,10 @@
     <h2>9 – Reasons for not vaccinating cattle</h2>
     <p class="path"><code>/vax/v1-8/reasons-for-not-vaccinating</code> · Figma 551:17565</p>
     <h3>Purpose</h3><p>Why some eligible cattle were not vaccinated – for the visit as a whole, not per animal (D3).</p>
-    <h3>Elements</h3>
-    <ul><li>“Tell us why some eligible cattle on the farm were not vaccinated. This helps us understand how the TB vaccination service is used.”</li><li>“Why were some eligible cattle not vaccinated?” checkboxes, “Select all that apply”: Cattle intended for slaughter in the near future, Keeper’s discretion, Cattle with no official ear tag, Cattle intended for export or germplasm production; Other (reveals “Other reasons for not vaccinating”, hint “For example, only pedigree breeds or breeding stock were vaccinated”).</li><li>“Or”, then “I do not want to provide any reasons” (exclusive).</li></ul>
+    <h3>GOV.UK components</h3><ul><li><strong>Checkboxes</strong> – the reasons (“Select all that apply”), with “Or” and an exclusive “I do not want to provide any reasons”.</li><li><strong>Checkboxes (conditional reveal)</strong> – Other reveals a Textarea, “Other reasons for not vaccinating”.</li><li><strong>Error summary and Error message</strong> – when nothing is ticked.</li><li><strong>Button</strong> – “Continue and save”; secondary “Save and continue later”.</li></ul>
     <h3>Where data comes from</h3><p class="todo">To fill in.</p>
     <h3>Interaction rules</h3>
-    <ul><li>Shown while eligible cattle are left unvaccinated: on the list and not ticked, or on the farm but left off a filtered list – so a filtered list with every animal vaccinated still asks. If no eligible cattle on the farm are left, it is skipped and any reasons cleared (D3).</li><li>The reasons are there to understand how keepers use the service.</li><li>Other’s text can be left empty.</li><li>Continue goes to Cattle not on the vaccination list (10); from check your answers, back there.</li><li>Back: the note page if they added notes, otherwise Add a note?</li></ul>
+    <ul><li><strong>Shown</strong> while eligible cattle are left unvaccinated: on the list and not ticked, or on the farm but left off a filtered list – so a filtered list with every animal vaccinated still asks. <strong>If no eligible cattle are left</strong>, it is skipped and any reasons are cleared (D3).</li><li>For the visit as a whole, not per animal; the answers help understand how keepers use the service.</li><li><strong>Ticking “I do not want to provide any reasons”</strong> unticks the reasons, and the other way round. Other’s text can be left empty.</li><li><strong>Continue</strong> goes to Cattle not on the vaccination list (10); from check your answers, back there.</li><li><strong>Back</strong> goes to the note page if notes were added, otherwise Add a note?.</li></ul>
     
     <h3>Validation</h3><ul><li>Nothing ticked: <span class="msg">Select reasons why cattle were not vaccinated</span></li></ul>
     <h3>Data saved</h3><ul><li><code>v18-not-vaccinated-reasons</code>, <code>v18-other-reasons</code></li></ul>
@@ -349,11 +349,10 @@
     <h2>10 – Cattle not on the vaccination list</h2>
     <p class="path"><code>/vax/v1-8/cattle-not-on-list</code></p>
     <h3>Purpose</h3><p>Whether there were cattle on the farm that weren’t on the list.</p>
-    <h3>Elements</h3>
-    <ul><li>Heading “Were any cattle vaccinated that were not on the vaccination list?”; Yes / No.</li></ul>
+    <h3>GOV.UK components</h3><ul><li><strong>Radios</strong> – Yes / No – were any cattle vaccinated that were not on the list?</li><li><strong>Error summary and Error message</strong> – when neither is chosen.</li><li><strong>Button</strong> – “Continue and save”; secondary “Save and continue later”.</li></ul>
     <h3>Where data comes from</h3><p class="todo">To fill in.</p>
     <h3>Interaction rules</h3>
-    <ul><li>Yes goes to Add an animal (10a).</li><li>No clears any added cattle and goes to Check your answers (11).</li><li>Back: the reasons, the note page or Add a note?, whichever came before.</li></ul>
+    <ul><li><strong>Yes</strong> goes to Add an animal (10a).</li><li><strong>No</strong> clears any added cattle and goes to Check your answers (11).</li><li><strong>Back</strong> goes to whichever came before: the reasons, the note page or Add a note?.</li></ul>
     
     <h3>Validation</h3><ul><li>Nothing chosen: <span class="msg">Select 'Yes' if there were cattle on the farm that were not on the list</span></li></ul>
     <h3>Data saved</h3><ul><li><code>v18-unexpected-answer</code></li></ul>
@@ -364,11 +363,10 @@
     <h2>10a – Add an animal</h2>
     <p class="path"><code>/vax/v1-8/add-an-animal</code> · Figma 739:15244 · tab title “Add an animal”</p>
     <h3>Purpose</h3><p>Records cattle that weren’t on the list – or an animal on the list the vaccinator didn’t find there.</p>
-    <h3>Elements</h3>
-    <ul><li>Heading “Add the cattle that were not on the vaccination list”.</li><li>Per animal: “Search for an animal” (official ear tag) and Search; once found, its details (date of birth, sex, breed, last vaccination date), “Was this animal vaccinated?” Yes / No, and “Enter a note for this animal (optional)”.</li><li>An animal on the current list also shows an “Important” banner: “This animal is already on the vaccination list” / “Any changes you make here will update what you have already reported for it.”</li><li>“Add another animal”, Remove.</li><li>“Continue and save”, “Save and continue later”.</li></ul>
+    <h3>GOV.UK components</h3><ul><li><strong>Text input</strong> – “Search for an animal” by official ear tag, with a Search button.</li><li><strong>Summary list</strong> – the animal found: date of birth, sex, breed, last vaccination date.</li><li><strong>Radios</strong> – “Was this animal vaccinated?” Yes / No.</li><li><strong>Textarea</strong> – “Enter a note for this animal (optional)”.</li><li><strong>Notification banner</strong> – “Important” – shown when the animal is already on the vaccination list.</li><li><strong>MoJ Add another</strong> – “Add another animal” and Remove.</li><li><strong>Error summary and Error message</strong> – validation.</li><li><strong>Button</strong> – “Continue and save”; secondary “Save and continue later”.</li></ul>
     <h3>Where data comes from</h3><p class="todo">To fill in.</p>
     <h3>Interaction rules</h3>
-    <ul><li>Search finds animals on other farms and animals on this farm’s list – the vaccinator isn’t stopped, as they searched because they didn’t see it (U10).</li><li>An animal ticked as vaccinated on 8 opens with Yes chosen and this report’s date as its last vaccination.</li><li>One answer per animal (D2): Yes / No here for an animal on the list ticks or unticks it on 8, and changing it on 8 changes it here.</li><li>Yes / No only – no reasons for not vaccinating, no “unidentified cattle” question.</li><li>Continue goes to Check your answers (11).</li></ul>
+    <ul><li><strong>Search</strong> finds animals on other farms and on this farm’s list. An animal on the list shows the banner “This animal is already on the vaccination list” – the vaccinator isn’t stopped, as they searched because they didn’t see it (U10).</li><li><strong>An animal ticked as vaccinated on 8</strong> opens with Yes chosen and this report’s date as its last vaccination.</li><li><strong>One answer per animal</strong> (D2): Yes / No here for an animal on the list ticks or unticks it on 8, and changing it on 8 changes it here.</li><li>Yes / No only – no reasons for not vaccinating.</li><li><strong>Continue</strong> goes to Check your answers (11).</li></ul>
     
     <h3>Validation</h3><ul><li>Tag empty, or not a full ear tag (UK and 12 digits): <span class="msg">Enter a valid ear tag number</span></li><li>A full ear tag that matches no animal: <span class="msg">We could not find an animal with that ear tag number</span></li><li>Found, nothing chosen: <span class="msg">Select ‘Yes’ if the animal was vaccinated</span></li></ul><p>Each prefixed “Animal [n]: ” in the summary.</p>
     <h3>Data saved</h3><ul><li><code>v18-unexpected</code> – ear tag, vaccinated, note for each animal (and <code>v18-vaccinated-cattle</code> for animals on the list).</li></ul>
@@ -379,26 +377,25 @@
     <h2>11 – Check your answers</h2>
     <p class="path"><code>/vax/v1-8/check-answers</code> · tab title “Check your answers”</p>
     <h3>Purpose</h3><p>Everything in the report, to check and change before submitting.</p>
-    <h3>Elements</h3>
-    <ul><li>Heading “Check your answers before submitting vaccination details”.</li><li>Vaccine details: date of vaccination (Change), batch and diluent numbers and expiry (Change).</li><li>Vaccination summary – Cattle information: total cattle on the vaccination list, total eligible to vaccinate, vaccinated cattle (Change), eligible cattle not vaccinated; “Reasons for not vaccinating” as a bulleted list (Change) while eligible cattle are left unvaccinated.</li><li>The cattle, one section per page of the list (“Page N of N: cattle range 0013 to 0085”): row number, ear tag (last 4 bold), “Vaccinated”, “Not vaccinated” or “Vaccinated [n] months ago ([date])”, Change; notes under the animal. A heavy line every 5th row.</li><li>Cattle not on the vaccination list: “Added cattle” count (Change), then each animal with Vaccinated / Not vaccinated and its note.</li><li>Declaration: “By submitting these vaccination details, you certify that:” – authorised to administer Cattle BCG (cBCG); the information is correct; recorded all cattle vaccinated with cBCG during the visit; given the farmer the vaccine and diluent batch numbers and the withdrawal period; advised the farmer to keep this in their medicine records. Checkbox “I agree with this declaration”.</li><li>“Submit vaccination details”, “Save and continue later”.</li></ul>
+    <h3>GOV.UK components</h3><ul><li><strong>Summary list</strong> – vaccine details, the cattle information, each page of cattle and the added cattle, each row with a Change link.</li><li><strong>Bulleted list</strong> – the reasons for not vaccinating, and the declaration.</li><li><strong>Checkboxes</strong> – “I agree with this declaration”.</li><li><strong>Error summary and Error message</strong> – when the declaration isn’t ticked.</li><li><strong>Button</strong> – “Submit vaccination details”; secondary “Save and continue later”.</li></ul>
     <h3>Where data comes from</h3><p class="todo">To fill in.</p>
     <h3>Interaction rules</h3>
-    <ul><li>Counts are of the cattle on the list made (its filters), not the whole herd.</li><li>Calves too young show “Not vaccinated” (no age); cattle vaccinated in the last 12 months show when.</li><li>Animals on the list added on 10a show in the list (their note with the others); only animals not on the list are under “Cattle not on the vaccination list”.</li><li>Each Change opens its screen; saving there comes back here. An animal’s Change opens Animal vaccination status (11a).</li><li>Submit saves the report (D7). Cattle still eligible on the farm: Part vaccination report (12). None: the task closes – Vaccination report complete (12a) (D8).</li><li>Back: Add an animal, or Cattle not on the vaccination list if No.</li></ul>
+    <ul><li>Counts are of the cattle on the list (its filters), not the whole herd.</li><li><strong>The reasons</strong> only show while eligible cattle are left unvaccinated.</li><li><strong>The cattle</strong> show one section per page of the printed list, with a heavier line every 5th row. Calves too young show “Not vaccinated”; cattle vaccinated in the last 12 months show when.</li><li><strong>Animals on the list added on 10a</strong> show in the list; only animals not on the list are under “Cattle not on the vaccination list”.</li><li><strong>Each Change</strong> opens its screen and saving there comes back here. An animal’s Change opens Animal vaccination status (11a).</li><li><strong>Submit</strong> saves the report (D7). If cattle on the farm are still eligible, it goes to Part vaccination report (12); if none are, the task closes and it goes to Vaccination report complete (12a) (D8).</li><li><strong>Back</strong> goes to Add an animal, or Cattle not on the vaccination list if No.</li></ul>
     
     <h3>Validation</h3><ul><li>Submit without the declaration ticked: <span class="msg">Declaration must be checked before continuing.</span></li></ul><p>Save and continue later doesn’t need the tick.</p>
     <h3>Data saved</h3><ul><li><code>v18-declaration</code></li></ul>
-    <h3>Accessibility</h3><p class="todo">To be worked out.</p>
+    <h3>Accessibility</h3><ul><li>Every “Change” link has visually hidden text naming what it changes: “Change date of vaccination”, “Change vaccine batch”, “Change vaccinated cattle”, “Change reasons for not vaccinating”, “Change added cattle”, and for an animal “Change [ear tag number]”.<pre class="snippet"><code>Change&lt;span class="govuk-visually-hidden"&gt; date of vaccination&lt;/span&gt;
+Change&lt;span class="govuk-visually-hidden"&gt; {{ animal.tag }}&lt;/span&gt;</code></pre></li><li>The declaration’s fieldset has a visually hidden legend, “Declaration”.<pre class="snippet"><code>&lt;legend class="govuk-fieldset__legend govuk-visually-hidden"&gt;Declaration&lt;/legend&gt;</code></pre></li></ul>
   </section>
 
   <section class="screen" id="s11a">
     <h2>11a – Animal vaccination status</h2>
     <p class="path"><code>/vax/v1-8/animal-vaccination-status/[ear tag]</code> · tab title “Animal vaccination status”</p>
     <h3>Purpose</h3><p>Changes one animal’s answer from check your answers.</p>
-    <h3>Elements</h3>
-    <ul><li>Heading “Animal: [ear tag]”; “Was the animal number [ear tag] vaccinated?” Yes / No.</li><li>“Enter a note for this animal (optional)”.</li><li>“Continue”, “Save and continue later”.</li></ul>
+    <h3>GOV.UK components</h3><ul><li><strong>Radios</strong> – “Was the animal number [ear tag] vaccinated?” Yes / No.</li><li><strong>Textarea</strong> – “Enter a note for this animal (optional)”.</li><li><strong>Error summary and Error message</strong> – when neither is chosen.</li><li><strong>Button</strong> – “Continue”; secondary “Save and continue later”.</li></ul>
     <h3>Where data comes from</h3><p class="todo">To fill in.</p>
     <h3>Interaction rules</h3>
-    <ul><li>Opens on Yes if the animal is ticked as vaccinated; otherwise nothing is chosen.</li><li>No reasons and no batch question (one batch).</li><li>Yes / No changes its tick on 8 (and its answer on 10a if added there) (D2). The note replaces its note; emptying it removes it.</li><li>Continue goes back to check your answers with the animal’s row highlighted and focused – by way of the reasons (9) if eligible cattle are now left unvaccinated and none were given. Back goes to the row too.</li></ul>
+    <ul><li><strong>Opens</strong> on Yes if the animal is ticked as vaccinated; otherwise nothing is chosen.</li><li><strong>Yes / No</strong> changes its tick on 8 (and its answer on 10a if added there) (D2). <strong>The note</strong> replaces its note; emptying it removes it.</li><li><strong>Continue</strong> goes back to check your answers with the animal’s row highlighted and focused – by way of the reasons (9) if eligible cattle are now left unvaccinated and none were given. Back goes to the row too.</li></ul>
     
     <h3>Validation</h3><ul><li>Nothing chosen: <span class="msg">Select 'Yes' if this animal was vaccinated</span></li></ul>
     <h3>Data saved</h3><ul><li><code>v18-vaccinated-cattle</code>, <code>v18-notes</code></li></ul>
@@ -409,11 +406,10 @@
     <h2>12 – Part vaccination report</h2>
     <p class="path"><code>/vax/v1-8/part-vaccination-report</code> · tab title “Part vaccination report”</p>
     <h3>Purpose</h3><p>Confirms a report submitted with eligible cattle still to vaccinate, and what to do next.</p>
-    <h3>Elements</h3>
-    <ul><li>Panel “Part vaccination report submitted”.</li><li>“We’ve emailed the TB vaccination report to the livestock keeper. You can also view it in the CPH task list.”</li><li>“Not all cattle on the farm have been vaccinated. This task will stay open until all cattle have been vaccinated. You can also close the task manually if the livestock keeper declined to vaccinate the remaining cattle.”</li><li>What happens next – first “You can also close the task manually. To do this, go to the CPH task list and select ‘Close task’.”, then “If you are returning to the farm:” go to the CPH task list; create a new vaccination list; download and print it; take it to the farm; after the visit, report the vaccination status.</li><li>“Return to the CPH task list”.</li></ul>
+    <h3>GOV.UK components</h3><ul><li><strong>Panel</strong> – “Part vaccination report submitted”.</li><li><strong>Numbered list</strong> – the steps if returning to the farm.</li><li><strong>Button</strong> – “Return to the CPH task list”.</li></ul>
     <h3>Where data comes from</h3><p class="todo">To fill in.</p>
     <h3>Interaction rules</h3>
-    <ul><li>Shown when, after the report, cattle on the farm are still eligible to vaccinate (a filtered list can be fully vaccinated and still leave some).</li><li>The button goes to the vaccination task (4), which shows the report and “Close task”.</li></ul>
+    <ul><li><strong>Shown</strong> when, after the report, cattle on the farm are still eligible to vaccinate (a filtered list can be fully vaccinated and still leave some).</li><li>The task stays open (“In progress”) until all cattle are vaccinated, or the vaccinator closes it.</li><li><strong>The button</strong> goes to the vaccination task (4), which shows the report and “Close task”.</li></ul>
     <div class="proto"><strong>Prototype:</strong> assumes we have the keeper’s email address; nothing is emailed.</div>
     <h3>Validation</h3><p>None.</p>
     <h3>Data saved</h3><p>Nothing – the report was saved on submit (D7).</p>
@@ -424,11 +420,10 @@
     <h2>12a – Vaccination report complete</h2>
     <p class="path"><code>/vax/v1-8/vaccination-report-complete</code> · Figma 483:15228 · tab title “Vaccination report complete”</p>
     <h3>Purpose</h3><p>Confirms a report that leaves no cattle on the farm to vaccinate – the task has closed.</p>
-    <h3>Elements</h3>
-    <ul><li>Panel “Vaccination report complete”.</li><li>“We’ve emailed the TB vaccination report to the livestock keeper. You can also view it in the CPH task list.”</li><li>“Return to the task list”.</li></ul>
+    <h3>GOV.UK components</h3><ul><li><strong>Panel</strong> – “Vaccination report complete”.</li><li><strong>Button</strong> – “Return to the task list”.</li></ul>
     <h3>Where data comes from</h3><p class="todo">To fill in.</p>
     <h3>Interaction rules</h3>
-    <ul><li>Shown when, after the report, no cattle on the farm are still eligible to vaccinate.</li><li>The task is closed: the button goes to the vaccination task (4), which shows only the reports made; the task list shows it Closed.</li></ul>
+    <ul><li><strong>Shown</strong> when, after the report, no cattle on the farm are still eligible to vaccinate.</li><li><strong>The task closes automatically</strong> and its status changes to “Closed”.</li><li><strong>The button</strong> goes to the vaccination task (4), which shows only the reports; the task list shows the task as Closed.</li></ul>
     <div class="proto"><strong>Prototype:</strong> assumes we have the keeper’s email address (the design’s other version: “The TB vaccination report is ready. You can download it from the CPH task list.”); nothing is emailed.</div>
     <h3>Validation</h3><p>None.</p>
     <h3>Data saved</h3><p>Nothing – the report was saved on submit (D7).</p>
@@ -439,11 +434,10 @@
     <h2>Vaccination list (V5)</h2>
     <p class="path"><code>/vax/vaccination-listv5?cph=12/390/6810</code> · “Download list of cattle” on 4, new tab</p>
     <h3>Purpose</h3><p>The printable list the vaccinator takes to the farm, with a front sheet and a slip.</p>
-    <h3>Elements</h3>
-    <ul><li>Front sheet: farm, CPH; one line under the rule: “List created on: [date in full, e.g. 22 December 2026]” (the day the list was made, also in every page footer) and “Cattle on this list: [n]”; then in the slip’s format (label above each box, boxes apart): vaccinator name and vaccination date boxes, two rows of batch boxes (vaccine batch number, vaccine expiry date, diluent batch number, diluent expiry date); slip headed “Vaccinator” (vaccinator’s name, practice or organisation, signature), “Cut along the dashed line and give the slip to the livestock keeper.”; the keeper’s part says “You will receive a copy of your vaccination report to your email [address]. If you need a paper copy, contact APHA customer services.”</li><li>Table: No., Ear tag (last 4 bold), tick box (heading is a ticked box icon, “Vaccinated” for screen readers), Date of birth, Sex, Breed, Notes.</li><li>Footer at the bottom of every page: range of last 4 digits, page number.</li></ul>
+    <h3>GOV.UK components</h3><ul><li>A print layout, not GOV.UK components: front sheet, slip, and a table of cattle per page.</li></ul>
     <h3>Where data comes from</h3><p class="todo">To fill in.</p>
     <h3>Interaction rules</h3>
-    <ul><li>Only the cattle on the list made (its filters); 40 per page.</li><li>Heavy line every 5th row.</li><li>Last 4 digits barred when another animal anywhere in the herd shares them, even if that animal isn’t on a filtered list – so an animal found on the farm isn’t mistaken for one on the list. (Select vaccinated cattle (8) and Check your answers (11) mark only those shared within the list.)</li><li>Ear tag column has room for one more digit in future.</li></ul>
+    <ul><li><strong>The front sheet</strong> is for the visit’s details: “List created on: [date]” and “Cattle on this list: [n]”, then boxes for the vaccinator’s name, vaccination date and batch details, in the slip’s format.</li><li><strong>The slip</strong> is cut along the dashed line and given to the livestock keeper: the vaccinator’s details and the withdrawal periods; it tells the keeper the report will be emailed to them.</li><li><strong>The table</strong> has only the cattle on the list (its filters), 40 per page, with a heavy line every 5th row and a box to tick each animal vaccinated.</li><li><strong>Last 4 digits are barred</strong> when another animal anywhere in the herd shares them, even if that animal isn’t on a filtered list – so an animal found on the farm isn’t mistaken for one on the list. (Select vaccinated cattle (8) and Check your answers (11) mark only those shared within the list.)</li><li><strong>The footer</strong> on every page shows the range of last 4 digits, the page number and the list date.</li><li>The ear tag column has room for one more digit in future.</li></ul>
     
     <h3>Validation</h3><p>None.</p>
     <h3>Data saved</h3><p>Nothing.</p>
@@ -454,11 +448,10 @@
     <h2>Vaccinated cattle report (v2)</h2>
     <p class="path"><code>/vax/vaxreport_v2?v18=N</code> · the report link on a reported list card on 4, new tab</p>
     <h3>Purpose</h3><p>What one submitted report recorded, for the keeper – as vaxreport_v1, with “Vaccinator’s name” for “Veterinary surgeon”.</p>
-    <h3>Elements</h3>
-    <ul><li>APHA logo, “Bovine TB vaccination”, farm, CPH number, reference number (the task’s).</li><li>Vaccination details: vaccination date, vaccinator’s name; vaccine batch number and expiry, diluent batch number and expiry.</li><li>Medicine withdrawal period: “Meat can enter the food chain from” [date], “Milk withholding period” “0 days”.</li><li>Keep this report: “You must keep these details to meet medicine regulations and farm assurance scheme requirements.”</li><li>Cattle details: number of cattle vaccinated.</li><li>Identification of vaccinated cattle: official ear tag number, date of birth, sex, breed.</li></ul>
+    <h3>GOV.UK components</h3><ul><li>A print layout, not GOV.UK components.</li></ul>
     <h3>Where data comes from</h3><p class="todo">To fill in.</p>
     <h3>Interaction rules</h3>
-    <ul><li>Each report is its own: only the cattle vaccinated in it, with its own date and batch.</li><li>Meat date: 91 days after the vaccination date.</li><li>Cattle not on the list reported as vaccinated are listed after the cattle on it.</li></ul>
+    <ul><li><strong>Each report is its own</strong>: only the cattle vaccinated in it, with its own date and batch.</li><li><strong>“Meat can enter the food chain from”</strong> is 91 days after the vaccination date; milk withholding is 0 days.</li><li><strong>Cattle not on the list</strong> reported as vaccinated are listed after the cattle on it.</li><li>It tells the keeper to keep the details for medicine regulations and farm assurance schemes.</li></ul>
     <div class="proto"><strong>Prototype:</strong> the vaccinator’s name is the name given at log in (“Alex Morgan” if none). v1-7 keeps using vaxreport_v1.</div>
     <h3>Validation</h3><p>None.</p>
     <h3>Data saved</h3><p>Nothing.</p>
@@ -467,15 +460,11 @@
 
   <section class="screen" id="header">
     <h2>Header and banner</h2>
-    <h3>Elements</h3>
-    <ul><li>GOV.UK header; service navigation: “Manage Bovine TB”, “My tasks”, “English | Cymraeg”; Beta banner.</li></ul>
+    <h3>GOV.UK components</h3><ul><li><strong>GOV.UK header</strong> – the crown logo.</li><li><strong>Service navigation</strong> – “Manage Bovine TB”, “My tasks”, and the English | Cymraeg toggle.</li><li><strong>Phase banner</strong> – Beta, with the feedback link.</li><li><strong>Back link</strong> – on every screen except the start page, the confirmation pages (4b, 12, 12a) and the task list.</li><li><strong>Details</strong> – “Contact us for help”, at the bottom of every screen.</li></ul>
     <h3>Interaction rules</h3>
-    <ul>
-      <li>“My tasks” is hidden before log in; there the service name links to the start page.</li>
-      <li>Report screens have “Save and continue later”, which goes to the vaccination task.</li>
-      <li>Tab titles end “– Manage Bovine TB” and start “Error: ” when there is an error.</li>
-      <li>“Contact us for help” is on every screen.</li>
-    </ul>
+    <ul><li><strong>Before log in</strong>, “My tasks” is hidden and the service name links to the start page.</li><li><strong>“Save and continue later”</strong> on the report screens goes to the vaccination task.</li><li><strong>Tab titles</strong> end “– Manage Bovine TB”, and start “Error: ” when there is an error.</li></ul>
+    <h3>Accessibility</h3>
+    <ul><li>The language toggle’s “Cymraeg” link has visually hidden Welsh text, read as “Newid yr iaith i’r Cymraeg”.<pre class="snippet"><code>&lt;a class="govuk-link" href="..." lang="cy" hreflang="cy"&gt;&lt;span class="govuk-visually-hidden"&gt;Newid yr iaith i'r &lt;/span&gt;Cymraeg&lt;/a&gt;</code></pre></li></ul>
     <div class="proto"><strong>Prototype:</strong> Cymraeg doesn’t go anywhere. Contact details are placeholders.</div>
   </section>
 

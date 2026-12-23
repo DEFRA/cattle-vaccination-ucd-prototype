@@ -3,7 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ farm }} - TB vaccination list</title>
+  {# v1-8: the list's name, as its link on the vaccination task and on
+     "Vaccination list created" – the browser offers it as the file name
+     when the list is saved as a PDF. #}
+  <title>{% if v18ListDate %}Bovine TB vaccination list, CPH {{ cph }}, {{ v18ListDate }}{% else %}{{ farm }} - TB vaccination list{% endif %}</title>
 
   {# v5 – the list for the v1-8 prototype. Started as a copy of
      vaccination-listv4.html (v1-7 keeps v4); route /vax/vaccination-listv5.

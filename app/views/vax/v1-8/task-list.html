@@ -41,7 +41,7 @@
     postcode: 'HG3 5QT',
     action: 'Start work',
     created: '1 day ago',
-    booking: '-',
+    booking: '',
     due: '23 December 2026',
     status: 'To do',
     tagClass: 'govuk-tag--blue'
@@ -108,11 +108,11 @@
             </div>
             <div class="govuk-summary-list__row">
               <dt class="govuk-summary-list__key">Visit date</dt>
-              <dd class="govuk-summary-list__value">{{ task.booking }}</dd>
+              <dd class="govuk-summary-list__value">{{ task.booking or "Not set" }}</dd>
             </div>
             <div class="govuk-summary-list__row">
               <dt class="govuk-summary-list__key">Due date</dt>
-              <dd class="govuk-summary-list__value">{{ task.due }}</dd>
+              <dd class="govuk-summary-list__value">{{ task.due or "Not set" }}</dd>
             </div>
             {% endif %}
             <div class="govuk-summary-list__row">

@@ -15005,6 +15005,18 @@ function vaxV18Today () {
 
 // 4 – CPH dashboard: Pinecone Grove's details, and its vaccination list if
 // one has been made (v18-vax-list: { date, filters }).
+// The list's names: readable link text ("Bovine TB vaccination list, CPH
+// 12/390/6810, 22 December 2026") and the file name it would save as
+// (Bovine_TB_vaccination_list_12_390_6810_20261222).
+function vaxV18ListNames (list, cph) {
+  const on = new Date(list.date)
+  const dateLong = isNaN(on) ? list.date : VAX_LONG_DATE.format(on)
+  return {
+    dateLong: dateLong,
+    linkText: 'Bovine TB vaccination list, CPH ' + cph + ', ' + dateLong,
+    fileName: 'Bovine_TB_vaccination_list_' + String(cph).replace(/\//g, '_') + '_' + String(list.date || '').replace(/-/g, '')
+  }
+}
 router.get(VAX_V18 + '/vaccination-task', function (req, res, next) {
   res.locals.vaxFarm = vaxV18Farm()
   // The "No new vaccination list created" banner, once.
@@ -15012,8 +15024,7 @@ router.get(VAX_V18 + '/vaccination-task', function (req, res, next) {
   delete req.session.v18ListUpToDate
   const list = req.session.data['v18-vax-list']
   if (list) {
-    const on = new Date(list.date)
-    res.locals.vaxList = Object.assign({}, list, { dateLong: isNaN(on) ? list.date : VAX_LONG_DATE.format(on) })
+    res.locals.vaxList = Object.assign({}, list, vaxV18ListNames(list, res.locals.vaxFarm.cph))
   }
   // Reports already made, newest first, each under the list it was made
   // on (Figma 674:5092, 658:14669); closed: only those (Figma 1025:19016).
@@ -15166,7 +15177,7 @@ router.get(VAX_V18_REPLACE, function (req, res, next) {
   if (vaxV18ListUpToDate(list, req.session.data) && !list.upToDateShown) {
     list.upToDateShown = true
     req.session.v18ListUpToDate = true
-    return res.redirect(VAX_V18 + '/vaccination-task') // the banner takes the focus itself
+    return res.redirect(VAX_V18 + '/vaccination-task') // the banner shows at the top of the reloaded page
   }
   res.locals.vaxFarm = vaxV18Farm()
   if ((req.query || {}).error) res.locals.errorMessage = "Select 'Yes' if you want to replace the existing vaccination list"
@@ -15907,7 +15918,7 @@ router.get(VAX_V18 + '/vaccination-list', function (req, res, next) {
   const list = req.session.data['v18-vax-list']
   if (!list) return res.redirect(VAX_V18 + '/vaccination-task')
   res.locals.vaxFarm = vaxV18Farm()
-  res.locals.vaxList = list
+  res.locals.vaxList = Object.assign({}, list, vaxV18ListNames(list, res.locals.vaxFarm.cph))
   next()
 })
 // Remove on the list's card: no list any more.
