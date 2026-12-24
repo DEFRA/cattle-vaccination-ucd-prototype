@@ -68,6 +68,25 @@
       </div>
     {% endif %}
 
+    {# Just closed (Figma 1054:13153): once, when the vaccination task
+       opens straight after the task closed – with "Close task", or by a
+       report that left no cattle to vaccinate. #}
+    {% if justClosed and taskClosed %}
+      <div class="govuk-notification-banner govuk-notification-banner--success" role="alert" aria-labelledby="task-closed-title" data-module="govuk-notification-banner">
+        <div class="govuk-notification-banner__header">
+          <h2 class="govuk-notification-banner__title" id="task-closed-title">Success</h2>
+        </div>
+        <div class="govuk-notification-banner__content">
+          <h3 class="govuk-notification-banner__heading">Task closed</h3>
+          {% if justClosed == 'manual' %}
+            <p class="govuk-body">You closed the task</p>
+          {% else %}
+            <p class="govuk-body">This task closed because there are no more cattle eligible to vaccinate</p>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+
     <span class="govuk-caption-l">{{ vaxFarm.name }}</span>
     <h1 class="govuk-heading-l">TB vaccination task number <span class="app-nowrap">{{ vaxFarm.taskNumber }}</span></h1>
 
@@ -122,7 +141,7 @@
          the button, then the current list's card, then a card per report,
          newest first. Closed: the report cards only. #}
       {# Closed: only the reports, under "Vaccination reports". #}
-      <h2 class="govuk-heading-m">{{ "Vaccination reports" if taskClosed else "Vaccination list" }}</h2>
+      <h2 class="govuk-heading-m">{{ "Vaccination reports" if taskClosed else "Vaccination lists and reports" }}</h2>
       {% if not taskClosed %}
         {% if list %}
           <p class="govuk-body">You can create a new list to check it includes all cattle. This will replace your current list.</p>
@@ -176,12 +195,13 @@
       {% for report in reports %}
         <div class="govuk-summary-card app-summary-card">
           <div class="govuk-summary-card__title-wrapper">
-            <h3 class="govuk-summary-card__title">Vaccination list created on<br>{{ report.listDateLong }}</h3>
+            {# Each report by its vaccination date. #}
+            <h3 class="govuk-summary-card__title">Vaccination report: {{ report.reportDateLong }}</h3>
           </div>
           <div class="govuk-summary-card__content">
             <dl class="govuk-summary-list">
               <div class="govuk-summary-list__row">
-                <dt class="govuk-summary-list__key">Vaccination report</dt>
+                <dt class="govuk-summary-list__key">View report</dt>
                 <dd class="govuk-summary-list__value">
                   <a class="govuk-link" href="/vax/vaxreport_v2?v18={{ report.number }}" target="_blank" rel="noopener noreferrer">TB vaccinated cattle report {{ vaxFarm.cph }}, vaccination date {{ report.reportDateLong }} (opens in new tab)</a>
                 </dd>
@@ -193,9 +213,14 @@
       {% endfor %}
     {% endif %}
 
-    {# Closed: back to the task list. #}
+    {# Closed: back to the task list. Closed with "Close task", there are
+       still eligible cattle on the farm: say so first. #}
     {% if taskClosed %}
-      <a href="/vax/v1-8/task-list" role="button" draggable="false" class="govuk-button govuk-button--secondary govuk-!-margin-top-6" data-module="govuk-button">Return to ‘My tasks’</a>
+      {% if closedManually %}
+        <h2 class="govuk-heading-m govuk-!-margin-top-6">Closed task</h2>
+        <p class="govuk-body">There are still eligible cattle on this farm to vaccinate. An APHA administrator can create a new task.</p>
+      {% endif %}
+      <a href="/vax/v1-8/task-list" role="button" draggable="false" class="govuk-button govuk-button--secondary{% if not closedManually %} govuk-!-margin-top-6{% endif %}" data-module="govuk-button">Return to ‘My tasks’</a>
     {% endif %}
 
     {# Once a report has been made, until the task is closed. #}

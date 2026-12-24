@@ -15030,6 +15030,12 @@ router.get(VAX_V18 + '/vaccination-task', function (req, res, next) {
   // on (Figma 674:5092, 658:14669); closed: only those (Figma 1025:19016).
   res.locals.reports = (req.session.data['v18-reports'] || []).slice().reverse()
   res.locals.taskClosed = vaxV18TaskClosed(req.session.data)
+  // Closed with "Close task" (not by a report that left no cattle to
+  // vaccinate): so there are still eligible cattle on the farm.
+  res.locals.closedManually = !!req.session.data['v18-task-closed']
+  // The "Task closed" banner, once, just after the task closed.
+  res.locals.justClosed = req.session.v18JustClosed || ''
+  delete req.session.v18JustClosed
   // Cattle on the farm still eligible to vaccinate now (not vaccinated in a
   // report, not too young, not vaccinated in the last 12 months): the
   // reported card's "Some cattle are still eligible" hint only when any are.
@@ -15752,6 +15758,9 @@ router.post(VAX_V18_CHECK, function (req, res) {
   // The declaration must be ticked to submit.
   if (![].concat(req.session.data['v18-declaration'] || []).includes('yes')) return res.redirect(VAX_V18_CHECK + '?error=declaration')
   const complete = vaxV18Submit(req.session.data)
+  // Closed by the report: the vaccination task shows the "Task closed"
+  // banner (closed automatically) the next time it opens.
+  if (complete) req.session.v18JustClosed = 'auto'
   // Cattle still eligible on the farm: the part report confirmation (12).
   // None: the task has closed itself – the complete report confirmation
   // (12a), then the closed vaccination task.
@@ -15876,12 +15885,14 @@ function vaxV18TaskClosed (data) {
   const latest = reports[reports.length - 1]
   return !!(data['v18-task-closed'] || (latest && latest.complete === 'yes'))
 }
-// Close task (4): closes it today, then the task list. With a list not
-// yet reported on, it asks first (4c, /close-task, Figma 1026:19570):
-// Yes deletes the list (and any report started on it) and closes the
-// task; No goes back to the vaccination task.
-function vaxV18CloseTask (data) {
-  data['v18-task-closed'] = VAX_LONG_DATE.format(new Date())
+// Close task (on the vaccination task): closes it today, then back to the
+// vaccination task with the "Task closed" banner (Figma 1054:13153, closed
+// manually). With a list not yet reported on, it asks first (/close-task,
+// Figma 1026:19570): Yes deletes the list (and any report started on it)
+// and closes the task; No goes back to the vaccination task.
+function vaxV18CloseTask (req) {
+  req.session.data['v18-task-closed'] = VAX_LONG_DATE.format(new Date())
+  req.session.v18JustClosed = 'manual'
 }
 const VAX_V18_CLOSE = VAX_V18 + '/close-task'
 router.get(VAX_V18_CLOSE, function (req, res) {
@@ -15898,16 +15909,16 @@ router.post(VAX_V18_CLOSE, function (req, res) {
   // "Close task" on the vaccination task.
   if (body.from === 'task') {
     if (data['v18-vax-list']) return res.redirect(VAX_V18_CLOSE)
-    vaxV18CloseTask(data)
-    return res.redirect(VAX_V18 + '/task-list')
+    vaxV18CloseTask(req)
+    return res.redirect(VAX_V18 + '/vaccination-task')
   }
   const answer = data['v18-close-task']
   delete data['v18-close-task']
   if (answer === 'yes') {
     delete data['v18-vax-list']
     VAX_V18_REPORT_KEYS.forEach(function (key) { delete data[key] })
-    vaxV18CloseTask(data)
-    return res.redirect(VAX_V18 + '/task-list')
+    vaxV18CloseTask(req)
+    return res.redirect(VAX_V18 + '/vaccination-task')
   }
   if (answer === 'no') return res.redirect(VAX_V18 + '/vaccination-task')
   res.redirect(VAX_V18_CLOSE + '?error=1')
